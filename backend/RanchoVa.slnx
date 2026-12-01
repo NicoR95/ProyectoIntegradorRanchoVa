@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RanchoVa.Domain/RanchoVa.Domain.csproj" />
+    <Project Path="src/RanchoVa.Application/RanchoVa.Application.csproj" />
+    <Project Path="src/RanchoVa.Infrastructure/RanchoVa.Infrastructure.csproj" />
+    <Project Path="src/RanchoVa.Api/RanchoVa.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RanchoVa.Tests/RanchoVa.Tests.csproj" />
+  </Folder>
+</Solution>

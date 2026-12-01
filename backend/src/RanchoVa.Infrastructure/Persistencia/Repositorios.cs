@@ -1,0 +1,58 @@
+using Microsoft.EntityFrameworkCore;
+using RanchoVa.Application.Persistencia;
+using RanchoVa.Domain.Entidades;
+
+namespace RanchoVa.Infrastructure.Persistencia;
+
+internal sealed class CategoriaRepositorio(RanchoVaDbContext db) : ICategoriaRepositorio
+{
+    public Task<List<Categoria>> ListarAsync(bool incluirInactivas, CancellationToken ct) =>
+        db.Categorias
+            .Where(c => incluirInactivas || c.Activa)
+            .OrderBy(c => c.Id)
+            .ToListAsync(ct);
+
+    public Task<Categoria?> ObtenerAsync(int id, CancellationToken ct) =>
+        db.Categorias.FirstOrDefaultAsync(c => c.Id == id, ct);
+
+    public Task<bool> ExisteNombreAsync(string nombre, int? excluirId, CancellationToken ct) =>
+        db.Categorias.AnyAsync(c => c.Nombre == nombre && c.Id != excluirId, ct);
+
+    public void Agregar(Categoria categoria) => db.Categorias.Add(categoria);
+}
+
+internal sealed class ProductoRepositorio(RanchoVaDbContext db) : IProductoRepositorio
+{
+    public Task<List<Producto>> BuscarAsync(string? texto, int? categoriaId, bool incluirInactivos, CancellationToken ct)
+    {
+        var consulta = db.Productos.Include(p => p.Categoria).AsQueryable();
+
+        if (!incluirInactivos)
+            consulta = consulta.Where(p => p.Activo); // RN-12: los inactivos no aparecen en venta ni merma
+
+        if (categoriaId is not null)
+            consulta = consulta.Where(p => p.CategoriaId == categoriaId);
+
+        if (!string.IsNullOrWhiteSpace(texto))
+        {
+            var t = texto.Trim();
+            consulta = consulta.Where(p => p.Nombre.Contains(t) || p.Codigo.Contains(t));
+        }
+
+        return consulta.OrderBy(p => p.Nombre).ToListAsync(ct);
+    }
+
+    public Task<Producto?> ObtenerAsync(int id, CancellationToken ct) =>
+        db.Productos.Include(p => p.Categoria).FirstOrDefaultAsync(p => p.Id == id, ct);
+
+    public Task<bool> ExisteCodigoAsync(string codigo, int? excluirId, CancellationToken ct) =>
+        db.Productos.AnyAsync(p => p.Codigo == codigo && p.Id != excluirId, ct);
+
+    public void Agregar(Producto producto) => db.Productos.Add(producto);
+}
+
+internal sealed class UsuarioRepositorio(RanchoVaDbContext db) : IUsuarioRepositorio
+{
+    public Task<Usuario?> ObtenerPorCognitoSubAsync(string cognitoSub, CancellationToken ct) =>
+        db.Usuarios.AsNoTracking().FirstOrDefaultAsync(u => u.CognitoSub == cognitoSub, ct);
+}

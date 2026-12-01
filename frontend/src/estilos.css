@@ -1,0 +1,137 @@
+/* Colores de los mockups del Sprint 2 */
+:root {
+  --rancho-verde: #2e7d32;
+  --rancho-verde-oscuro: #1b5e20;
+  --rancho-amarillo: #f9a825;
+  --rancho-fondo: #f5f7f6;
+}
+
+body {
+  background: var(--rancho-fondo);
+}
+
+/* Botón principal */
+.btn-rancho {
+  background: var(--rancho-verde);
+  border-color: var(--rancho-verde);
+  color: #fff;
+}
+.btn-rancho:hover,
+.btn-rancho:focus,
+.btn-rancho:active {
+  background: var(--rancho-verde-oscuro);
+  border-color: var(--rancho-verde-oscuro);
+  color: #fff;
+}
+
+/* Inicio de sesión */
+.fondo-login {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 55%, #558b2f 100%);
+  padding: 1rem;
+}
+.tarjeta-login {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 2.5rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+.logo-login {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--rancho-verde-oscuro);
+}
+.logo-login span,
+.logo span {
+  color: var(--rancho-amarillo);
+}
+
+/* Barra lateral */
+.barra-lateral {
+  width: 230px;
+  background: var(--rancho-verde-oscuro);
+  color: #fff;
+  flex-shrink: 0;
+}
+.barra-lateral .logo {
+  font-size: 1.4rem;
+  font-weight: 700;
+  padding: 1.4rem 1.25rem;
+}
+.barra-lateral .seccion {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  opacity: 0.65;
+  padding: 0.9rem 1.25rem 0.35rem;
+}
+.barra-lateral .menu-item {
+  display: block;
+  padding: 0.6rem 1.25rem;
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.92rem;
+  border-left: 4px solid transparent;
+}
+.barra-lateral .menu-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.barra-lateral .menu-item.activo {
+  background: rgba(255, 255, 255, 0.14);
+  border-left-color: var(--rancho-amarillo);
+  font-weight: 700;
+}
+.barra-lateral .menu-item.deshabilitado {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.barra-lateral .pie {
+  font-size: 0.8rem;
+  opacity: 0.75;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Contenido */
+.barra-superior {
+  height: 64px;
+  background: #fff;
+  border-bottom: 1px solid #e4e7eb;
+}
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--rancho-verde);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.tarjeta {
+  background: #fff;
+  border: 1px solid #e4e7eb;
+  border-radius: 10px;
+  padding: 1.1rem;
+}
+.tarjeta .dato {
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+.tarjeta.deshabilitada {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* En tablet o celular, la barra lateral pasa arriba */
+@media (max-width: 768px) {
+  .d-flex.min-vh-100 {
+    flex-direction: column;
+  }
+  .barra-lateral {
+    width: 100%;
+  }
+}

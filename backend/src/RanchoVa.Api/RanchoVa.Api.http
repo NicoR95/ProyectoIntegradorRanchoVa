@@ -1,0 +1,53 @@
+### Pruebas manuales de la API (Visual Studio / VS Code con REST Client)
+### Pegá en @token el token de acceso que obtenés al iniciar sesión en el front-end
+### (en el navegador: Herramientas de desarrollo > Red > cualquier llamada a /api > encabezado Authorization).
+
+@api = http://localhost:5080
+@token = PEGAR_TOKEN
+
+### CU-01: perfil del usuario (CP-15)
+GET {{api}}/api/sesion
+Authorization: Bearer {{token}}
+
+### CP-40: sin token debe responder 401
+GET {{api}}/api/sesion
+
+### CU-03: categorías
+GET {{api}}/api/categorias
+Authorization: Bearer {{token}}
+
+### CU-03: alta de producto por kg (CP-23)
+POST {{api}}/api/productos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "codigo": "VER-001",
+  "nombre": "Tomate perita",
+  "categoriaId": 2,
+  "unidad": "Kg",
+  "precioVenta": 80,
+  "stockMinimo": 5
+}
+
+### CP-24: el mismo código debe responder 409
+POST {{api}}/api/productos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "codigo": "ver-001",
+  "nombre": "Otro tomate",
+  "categoriaId": 2,
+  "unidad": "Kg",
+  "precioVenta": 90,
+  "stockMinimo": 5
+}
+
+### Búsqueda
+GET {{api}}/api/productos?texto=toma
+Authorization: Bearer {{token}}
+
+### CP-25: desactivar (luego no aparece en la búsqueda sin incluirInactivos)
+POST {{api}}/api/productos/1/desactivar
+Authorization: Bearer {{token}}

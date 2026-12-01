@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Capa de aplicación: servicios de casos de uso, DTOs e interfaces de persistencia. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\RanchoVa.Domain\RanchoVa.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="RanchoVa.Tests" />
+  </ItemGroup>
+
+</Project>
