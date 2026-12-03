@@ -5,7 +5,7 @@ import { politicaContrasena } from '../config';
 
 // CU-01, flujo 2b: primer ingreso con contraseña temporal (mockup 02)
 export default function NuevaContrasena() {
-  const { estado, confirmarNuevaContrasena } = useAuth();
+  const { estado, confirmarNuevaContrasena, cerrarSesion } = useAuth();
   const navigate = useNavigate();
   const [nueva, setNueva] = useState('');
   const [repetida, setRepetida] = useState('');
@@ -84,6 +84,16 @@ export default function NuevaContrasena() {
 
         <button type="submit" className="btn btn-rancho btn-lg w-100" disabled={!valida || enviando}>
           {enviando ? 'Guardando…' : 'Guardar e ingresar'}
+        </button>
+        <button
+          type="button"
+          className="btn btn-link w-100 mt-2 text-secondary"
+          onClick={async () => {
+            await cerrarSesion();
+            navigate('/login', { replace: true });
+          }}
+        >
+          Volver al inicio de sesión
         </button>
       </form>
     </div>
