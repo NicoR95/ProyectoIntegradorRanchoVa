@@ -2,7 +2,7 @@
 
 Sistema de gestión para Verdulería El Rancho. Proyecto Integrador, Analista Programador, Universidad ORT Uruguay.
 
-Estado: **Sprint 3**. Incluye el inicio de sesión con Amazon Cognito (CU-01) y el catálogo de productos y categorías (CU-03).
+Estado: **Sprint 3**. Incluye el inicio de sesión con usuario y contraseña propios (CU-01) y el catálogo de productos y categorías (CU-03).
 
 ## Estructura
 
@@ -13,91 +13,92 @@ RanchoVa/
 │   ├── src/
 │   │   ├── RanchoVa.Domain          entidades y reglas de negocio (no depende de nada)
 │   │   ├── RanchoVa.Application     servicios de casos de uso, DTOs e interfaces
-│   │   ├── RanchoVa.Infrastructure  Entity Framework Core + SQL Server
-│   │   └── RanchoVa.Api             controladores, autenticación y autorización por rol
+│   │   ├── RanchoVa.Infrastructure  Entity Framework Core + SQL Server, hash de contraseñas
+│   │   └── RanchoVa.Api             controladores, emisión y validación del JWT, autorización por rol
 │   └── tests/RanchoVa.Tests         pruebas unitarias (xUnit)
-├── frontend/                        React + Vite + Bootstrap + AWS Amplify (Cognito)
-└── docs/
-    ├── sql/                         alta del primer Administrador
-    └── manual/videos/               videos cortos del manual de usuario
+├── frontend/                        React + Vite + Bootstrap
+└── docs/manual/videos/              videos cortos del manual de usuario
 ```
 
 Las capas siguen la arquitectura de la sección 2.8 del documento: el dominio no depende de la presentación ni del acceso a datos (RNF-05).
+
+## Cómo funciona el inicio de sesión (CU-01)
+
+- Cada usuario tiene nombre de usuario, contraseña y rol (`Administrador` o `Cajero`).
+- La base **no guarda contraseñas**: guarda un hash PBKDF2-SHA256 con sal aleatoria y 600.000 iteraciones, que no permite recuperar la contraseña.
+- Al ingresar, la API verifica la contraseña y entrega un **token de sesión (JWT)** firmado, válido por 8 horas (un turno). El front-end lo envía en cada llamada y la API valida firma, vigencia y que el usuario siga activo.
+- Los usuarios nuevos reciben una **contraseña temporal** y en el primer ingreso tienen que elegir la suya (mínimo 8 caracteres y un número).
+- Mensaje genérico ante usuario o contraseña incorrectos y límite de 10 intentos por minuto.
+- La clave que firma los tokens **no está en el repositorio**: se guarda en la PC con `dotnet user-secrets`.
 
 ## Requisitos
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download) (versión LTS)
 - [Node.js](https://nodejs.org) 20 o superior
 - SQL Server: LocalDB (viene con Visual Studio), SQL Server Express o un contenedor Docker
-- Una cuenta de AWS (Amazon Cognito no tiene costo para menos de 10.000 usuarios activos por mes)
 - Git y una cuenta de GitHub
 
-## Paso 1. Configurar Amazon Cognito
+## Paso 1. Back-end
 
-En la consola de AWS, servicio **Amazon Cognito**, región **São Paulo (sa-east-1)**:
+Desde la carpeta `backend`:
 
-1. **Crear un grupo de usuarios** (*user pool*):
-   - Tipo de aplicación: **aplicación de una sola página (SPA)**. Así el cliente se crea **sin secreto**, que es lo que necesita el front-end.
-   - Opción de inicio de sesión: **nombre de usuario**.
-   - **Desactivar el registro abierto** (*self-registration*): solo el Administrador crea usuarios.
-   - No marcar atributos obligatorios.
-2. **Política de contraseñas**: mínimo 8 caracteres y que exija números. Destildar mayúsculas, minúsculas y símbolos, para que coincida con la pantalla «Elegí tu contraseña».
-3. **Cliente de la aplicación** (*app client*): verificar que tenga habilitados `ALLOW_USER_SRP_AUTH` y `ALLOW_REFRESH_TOKEN_AUTH`.
-4. **Grupos**: crear dos grupos con estos nombres exactos: `Administrador` y `Cajero`.
-5. **Primer usuario**: crear un usuario (por ejemplo `nrepetto`) con una contraseña temporal y agregarlo al grupo `Administrador`. Copiar su **sub** (identificador del usuario).
-6. Anotar el **ID del grupo de usuarios** (`sa-east-1_XXXXXXXXX`) y el **ID del cliente**.
-
-## Paso 2. Back-end
-
-```bash
-cd backend
-
-# Herramienta de Entity Framework (una sola vez)
+```powershell
+# Herramienta de Entity Framework (una sola vez por PC)
 dotnet tool install --global dotnet-ef
 
-dotnet restore
+dotnet build
+dotnet test
 ```
 
-En `src/RanchoVa.Api/appsettings.json` completar la sección `Cognito` (`UserPoolId` y `ClientId`) y, si no usás LocalDB, la cadena de conexión `RanchoVa`.
+Clave para firmar los tokens (una sola vez por PC). En PowerShell, desde `backend\src\RanchoVa.Api`:
 
-Crear la base de datos (incluye las seis categorías: Frutas, Verduras, Almacén, Bebidas, Mascotas y Naturales):
+```powershell
+$bytes = New-Object byte[] 64
+[System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+dotnet user-secrets set "Jwt:Clave" ([Convert]::ToBase64String($bytes))
+```
 
-```bash
+(En Linux o macOS: `dotnet user-secrets set "Jwt:Clave" "$(openssl rand -base64 64)"`.)
+
+Crear la base de datos (incluye las seis categorías: Frutas, Verduras, Almacén, Bebidas, Mascotas y Naturales). Desde `backend`:
+
+```powershell
 dotnet ef migrations add Inicial -p src/RanchoVa.Infrastructure -s src/RanchoVa.Api
 dotnet ef database update -p src/RanchoVa.Infrastructure -s src/RanchoVa.Api
 ```
 
-Dar de alta el primer Administrador: abrir `docs/sql/usuario-admin-inicial.sql`, pegar el **sub** copiado en Cognito y ejecutarlo (SQL Server Management Studio, Azure Data Studio o el Explorador de SQL Server de Visual Studio).
+Si no usás LocalDB, cambiá la cadena de conexión `RanchoVa` en `src/RanchoVa.Api/appsettings.json`.
 
-Ejecutar la API y las pruebas:
+Ejecutar la API:
 
-```bash
+```powershell
 dotnet run --project src/RanchoVa.Api     # http://localhost:5080
-dotnet test                               # pruebas unitarias
 ```
 
-## Paso 3. Front-end
+**Primer arranque:** si la base no tiene usuarios, la API crea el Administrador de la sección `AdminInicial` de `appsettings.json` y muestra en la consola, una sola vez, su **contraseña temporal** (línea amarilla `warn`). Anotala para el primer ingreso.
 
-```bash
-cd frontend
-cp .env.example .env      # en Windows: copy .env.example .env
-```
+**Datos de prueba (solo en desarrollo):** con `"DatosDePrueba": { "Cargar": true }` en `appsettings.Development.json`, al arrancar se cargan 37 productos de ejemplo de las seis categorías (`RanchoVa.Application/DatosDePrueba/CatalogoDePrueba.cs`) y el usuario `cajero` con rol Cajero, cuya contraseña temporal también aparece una sola vez en la consola. No duplica lo que ya existe y nunca se ejecuta en producción. Los productos quedan con stock 0 hasta el primer ingreso de mercadería (CU-05).
 
-Completar `.env` con el ID del grupo de usuarios y el ID del cliente de Cognito. Luego:
+## Paso 2. Front-end
 
-```bash
+En otra terminal, desde la carpeta `frontend`:
+
+```powershell
 npm install
 npm run dev               # http://localhost:5173
 ```
+
+No hace falta archivo `.env` si la API corre en `http://localhost:5080`.
 
 ## Prueba rápida (casos de prueba del Anexo 5)
 
 | Caso | Qué hacer | Resultado esperado |
 |---|---|---|
-| CP-39 | Ingresar con el usuario recién creado y su contraseña temporal | Pide elegir una contraseña nueva y luego entra |
-| CP-15 | Ingresar con un usuario del grupo Cajero | Ve solo el menú de mostrador |
+| CP-39 | Ingresar con `nrepetto` y la contraseña temporal de la consola | Pide elegir una contraseña nueva y luego entra |
+| CP-15 | Ingresar con el usuario `cajero` | Ve solo el menú de mostrador |
 | CP-16 | Ingresar con una contraseña incorrecta | «Usuario o contraseña incorrectos.» |
-| CP-17 | Poner `Activo = 0` al usuario en la tabla `Usuarios` e ingresar | Acceso rechazado |
+| CP-17 | Poner `Activo = 0` al usuario en la tabla `Usuarios` e ingresar | «Tu usuario está desactivado…» |
+| CP-18 | Con la sesión abierta, esperar a que venza (o poner `"DuracionMinutos": 1` en appsettings) | Vuelve al ingreso con «Tu sesión venció…» |
 | CP-40 | `GET /api/sesion` sin token (archivo `RanchoVa.Api.http`) | 401 |
 | CP-23 | Productos → Nuevo producto por kg | Se crea con stock 0 |
 | CP-24 | Crear otro producto con el mismo código | «Ya existe un producto con el código…» |
@@ -110,20 +111,12 @@ npm run dev               # http://localhost:5173
 - Se integra a `main` con un *pull request* cuando las pruebas pasan.
 - Al cerrar cada incremento aprobado se etiqueta una versión (`v1.0`, `v2.0`, `v3.0`).
 
-Primer envío al repositorio:
-
-```bash
-git init
-git add .
-git commit -m "Sprint 3: estructura de la solución, login con Cognito y catálogo"
-git branch -M main
-git remote add origin https://github.com/USUARIO/RanchoVa.git
-git push -u origin main
-```
+Repositorio: `https://github.com/NicoR95/ProyectoIntegradorRanchoVa`.
 
 ## Próximos pasos
 
-- CU-02 Gestionar usuarios y roles (alta desde la aplicación con el SDK de AWS).
+- CU-02 Gestionar usuarios y roles: alta con contraseña temporal, cambio de rol, desactivación y restablecimiento de contraseña.
+- Ingreso con Google (OpenID Connect) para las cuentas autorizadas, en un sprint posterior.
 - CU-04, CU-05, CU-06, CU-18 y CU-19 para completar el Incremento 1.
 
 ## Uso de IA generativa

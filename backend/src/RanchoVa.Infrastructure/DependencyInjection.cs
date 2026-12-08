@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using RanchoVa.Application.Persistencia;
+using RanchoVa.Application.Seguridad;
 using RanchoVa.Infrastructure.Persistencia;
+using RanchoVa.Infrastructure.Seguridad;
 
 namespace RanchoVa.Infrastructure;
 
@@ -18,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<ICategoriaRepositorio, CategoriaRepositorio>();
         services.AddScoped<IProductoRepositorio, ProductoRepositorio>();
         services.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
+        services.AddSingleton<IHasherContrasenas, HasherContrasenasPbkdf2>();
         return services;
     }
 }

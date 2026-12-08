@@ -53,6 +53,17 @@ internal sealed class ProductoRepositorio(RanchoVaDbContext db) : IProductoRepos
 
 internal sealed class UsuarioRepositorio(RanchoVaDbContext db) : IUsuarioRepositorio
 {
-    public Task<Usuario?> ObtenerPorCognitoSubAsync(string cognitoSub, CancellationToken ct) =>
-        db.Usuarios.AsNoTracking().FirstOrDefaultAsync(u => u.CognitoSub == cognitoSub, ct);
+    // Con seguimiento de cambios: al iniciar sesión se actualiza el último ingreso o la contraseña.
+    public Task<Usuario?> ObtenerPorNombreUsuarioAsync(string nombreUsuario, CancellationToken ct) =>
+        db.Usuarios.FirstOrDefaultAsync(u => u.NombreUsuario == nombreUsuario, ct);
+
+    public Task<Usuario?> ObtenerAsync(int id, CancellationToken ct) =>
+        db.Usuarios.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id, ct);
+
+    public Task<bool> EstaActivoAsync(int id, CancellationToken ct) =>
+        db.Usuarios.AnyAsync(u => u.Id == id && u.Activo, ct);
+
+    public Task<bool> HayUsuariosAsync(CancellationToken ct) => db.Usuarios.AnyAsync(ct);
+
+    public void Agregar(Usuario usuario) => db.Usuarios.Add(usuario);
 }

@@ -10,11 +10,10 @@ internal sealed class UsuarioConfiguracion : IEntityTypeConfiguration<Usuario>
     {
         b.ToTable("Usuarios");
         b.HasKey(u => u.Id);
-        b.Property(u => u.CognitoSub).HasMaxLength(64).IsRequired();
-        b.Property(u => u.NombreUsuario).HasMaxLength(50).IsRequired();
-        b.Property(u => u.NombreCompleto).HasMaxLength(100).IsRequired();
+        b.Property(u => u.NombreUsuario).HasMaxLength(Usuario.LargoMaximoNombreUsuario).IsRequired();
+        b.Property(u => u.NombreCompleto).HasMaxLength(Usuario.LargoMaximoNombreCompleto).IsRequired();
+        b.Property(u => u.ContrasenaHash).HasMaxLength(200).IsRequired(); // solo el hash, nunca la contraseña
         b.Property(u => u.Rol).HasConversion<string>().HasMaxLength(20);
-        b.HasIndex(u => u.CognitoSub).IsUnique();
         b.HasIndex(u => u.NombreUsuario).IsUnique();
     }
 }

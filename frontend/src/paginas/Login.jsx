@@ -4,7 +4,7 @@ import { useAuth } from '../auth/AuthContext';
 
 // CU-01 Iniciar sesión (mockup 01)
 export default function Login() {
-  const { estado, iniciarSesion } = useAuth();
+  const { estado, aviso, iniciarSesion } = useAuth();
   const navigate = useNavigate();
   const [usuario, setUsuario] = useState('');
   const [contrasena, setContrasena] = useState('');
@@ -44,6 +44,11 @@ export default function Login() {
         {error && (
           <div className="alert alert-danger py-2" role="alert">
             {error}
+          </div>
+        )}
+        {!error && aviso && (
+          <div className="alert alert-warning py-2" role="status">
+            {aviso}
           </div>
         )}
 

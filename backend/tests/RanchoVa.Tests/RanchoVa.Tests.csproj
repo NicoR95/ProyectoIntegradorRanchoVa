@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\RanchoVa.Domain\RanchoVa.Domain.csproj" />
     <ProjectReference Include="..\..\src\RanchoVa.Application\RanchoVa.Application.csproj" />
+    <ProjectReference Include="..\..\src\RanchoVa.Infrastructure\RanchoVa.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

@@ -2,10 +2,15 @@
 
   <!-- Capa de acceso a datos: Entity Framework Core + SQL Server. -->
 
-    <ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RanchoVa.Application\RanchoVa.Application.csproj" />
+    <ProjectReference Include="..\RanchoVa.Domain\RanchoVa.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.*" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.*" />
-    <!-- SQL Server trae System.Security.Cryptography.Pkcs 9.0.4, vulnerable; corregido en 10.0.13 -->
+    <!-- SQL Server trae System.Security.Cryptography.Pkcs 9.0.4, con vulnerabilidades corregidas en 10.0.13 (GHSA-846f-f764-76mx) -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.*" />
   </ItemGroup>
 

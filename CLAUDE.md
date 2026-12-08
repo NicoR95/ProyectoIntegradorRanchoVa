@@ -10,14 +10,14 @@ Sistema de gestión para Verdulería El Rancho (Canelones, Uruguay). Proyecto In
 ## Stack
 - Back-end: ASP.NET Core Web API, **.NET 10**, Entity Framework Core 10, SQL Server.
 - Front-end: React + Vite + Bootstrap 5 (JavaScript, sin TypeScript).
-- Autenticación: **Amazon Cognito** (AWS Amplify en el front, JWT Bearer en la API). Grupos `Administrador` y `Cajero`. La base no guarda contraseñas.
+- Autenticación: **propia**. Usuario y contraseña en la tabla `Usuarios` (solo el hash PBKDF2-SHA256, nunca la contraseña); la API emite un JWT (HMAC-SHA256, 8 h) con `sub`, `usuario` y `rol`, y lo valida en cada llamada. Roles `Administrador` y `Cajero`. La clave de firma va en `dotnet user-secrets` (`Jwt:Clave`), nunca en el repositorio. Contraseña temporal + cambio obligatorio en el primer ingreso. Ingreso con Google: previsto para un sprint posterior.
 
 ## Arquitectura (no romper la separación en capas, RNF-05)
 - `RanchoVa.Domain`: entidades y reglas de negocio; no depende de nada.
 - `RanchoVa.Application`: servicios por caso de uso, DTOs e interfaces de repositorio.
 - `RanchoVa.Infrastructure`: EF Core, configuraciones, repositorios, migraciones.
 - `RanchoVa.Api`: controladores, autenticación, autorización por rol (políticas `Cajero` y `Administrador`) y manejo de errores (ProblemDetails).
-- Las reglas de negocio lanzan `ReglaNegocioException` (400); `NoEncontradoException` (404); `ConflictoException` (409).
+- Las reglas de negocio lanzan `ReglaNegocioException` (400); `NoEncontradoException` (404); `ConflictoException` (409); `CredencialesInvalidasException` (401); `AccesoDenegadoException` (403).
 - La autorización se aplica **en el servidor**, no solo ocultando opciones en la interfaz (RNF-01).
 
 ## Reglas de negocio clave
