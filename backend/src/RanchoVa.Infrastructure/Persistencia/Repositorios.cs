@@ -83,3 +83,30 @@ internal sealed class UsuarioRepositorio(RanchoVaDbContext db) : IUsuarioReposit
 
     public void Agregar(Usuario usuario) => db.Usuarios.Add(usuario);
 }
+
+internal sealed class ProveedorRepositorio(RanchoVaDbContext db) : IProveedorRepositorio
+{
+    public Task<List<Proveedor>> ListarAsync(string? texto, bool incluirInactivos, CancellationToken ct)
+    {
+        var consulta = db.Proveedores.AsQueryable();
+
+        if (!incluirInactivos)
+            consulta = consulta.Where(p => p.Activo);
+
+        if (!string.IsNullOrWhiteSpace(texto))
+        {
+            var t = texto.Trim();
+            consulta = consulta.Where(p => p.Nombre.Contains(t) || p.Rut.Contains(t));
+        }
+
+        return consulta.OrderBy(p => p.Nombre).ToListAsync(ct);
+    }
+
+    public Task<Proveedor?> ObtenerAsync(int id, CancellationToken ct) =>
+        db.Proveedores.FirstOrDefaultAsync(p => p.Id == id, ct);
+
+    public Task<bool> ExisteRutAsync(string rut, int? excluirId, CancellationToken ct) =>
+        db.Proveedores.AnyAsync(p => p.Rut == rut && p.Id != excluirId, ct);
+
+    public void Agregar(Proveedor proveedor) => db.Proveedores.Add(proveedor);
+}

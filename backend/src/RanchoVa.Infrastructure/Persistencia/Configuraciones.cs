@@ -62,3 +62,18 @@ internal sealed class ProductoConfiguracion : IEntityTypeConfiguration<Producto>
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+internal sealed class ProveedorConfiguracion : IEntityTypeConfiguration<Proveedor>
+{
+    public void Configure(EntityTypeBuilder<Proveedor> b)
+    {
+        b.ToTable("Proveedores");
+        b.HasKey(p => p.Id);
+        b.Property(p => p.Nombre).HasMaxLength(Proveedor.LargoMaximoNombre).IsRequired();
+        b.Property(p => p.Rut).HasMaxLength(Proveedor.LargoRut).IsFixedLength().IsRequired();
+        b.Property(p => p.Telefono).HasMaxLength(Proveedor.LargoMaximoTelefono);
+
+        b.HasIndex(p => p.Rut).IsUnique(); // CP-27: RUT repetido
+        b.HasIndex(p => p.Nombre);
+    }
+}

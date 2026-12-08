@@ -69,3 +69,8 @@ public record CrearUsuarioDto(string NombreUsuario, string NombreCompleto, Rol R
 public record ActualizarUsuarioDto(string NombreCompleto, Rol Rol);
 
 public record RestablecerContrasenaDto(string ContrasenaTemporal);
+
+// ---------- Proveedores (CU-04) ----------
+public record ProveedorDto(int Id, string Nombre, string Rut, string? Telefono, bool Activo);
+
+public record GuardarProveedorDto(string Nombre, string Rut, string? Telefono);

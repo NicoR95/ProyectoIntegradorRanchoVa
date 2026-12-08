@@ -6,6 +6,7 @@ import NuevaContrasena from './paginas/NuevaContrasena';
 import Inicio from './paginas/Inicio';
 import Productos from './paginas/Productos';
 import Usuarios from './paginas/Usuarios';
+import Proveedores from './paginas/Proveedores';
 
 export default function App() {
   return (
@@ -25,6 +26,14 @@ export default function App() {
           element={
             <RutaProtegida soloAdministrador>
               <Productos />
+            </RutaProtegida>
+          }
+        />
+        <Route
+          path="/proveedores"
+          element={
+            <RutaProtegida soloAdministrador>
+              <Proveedores />
             </RutaProtegida>
           }
         />

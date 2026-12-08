@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<ICategoriaRepositorio, CategoriaRepositorio>();
         services.AddScoped<IProductoRepositorio, ProductoRepositorio>();
         services.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
+        services.AddScoped<IProveedorRepositorio, ProveedorRepositorio>();
         services.AddSingleton<IHasherContrasenas, HasherContrasenasPbkdf2>();
         return services;
     }

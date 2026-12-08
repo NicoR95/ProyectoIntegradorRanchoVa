@@ -48,6 +48,14 @@ public interface IUsuarioRepositorio
     void Agregar(Usuario usuario);
 }
 
+public interface IProveedorRepositorio
+{
+    Task<List<Proveedor>> ListarAsync(string? texto, bool incluirInactivos, CancellationToken ct);
+    Task<Proveedor?> ObtenerAsync(int id, CancellationToken ct);
+    Task<bool> ExisteRutAsync(string rut, int? excluirId, CancellationToken ct);
+    void Agregar(Proveedor proveedor);
+}
+
 public interface IUnidadDeTrabajo
 {
     /// <summary>Guarda todos los cambios en una única transacción.</summary>
