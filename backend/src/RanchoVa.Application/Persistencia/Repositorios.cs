@@ -35,6 +35,16 @@ public interface IUsuarioRepositorio
     Task<bool> EstaActivoAsync(int id, CancellationToken ct);
 
     Task<bool> HayUsuariosAsync(CancellationToken ct);
+
+    /// <summary>Todos los usuarios, activos e inactivos, para la pantalla Usuarios (CU-02).</summary>
+    Task<List<Usuario>> ListarAsync(CancellationToken ct);
+
+    /// <summary>Igual que <see cref="ObtenerAsync"/> pero con seguimiento de cambios, para modificar el usuario.</summary>
+    Task<Usuario?> ObtenerParaModificarAsync(int id, CancellationToken ct);
+
+    /// <summary>Cantidad de Administradores activos, para controlar RN-11.</summary>
+    Task<int> ContarAdministradoresActivosAsync(CancellationToken ct);
+
     void Agregar(Usuario usuario);
 }
 

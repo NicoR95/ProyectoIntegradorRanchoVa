@@ -5,6 +5,7 @@ import Login from './paginas/Login';
 import NuevaContrasena from './paginas/NuevaContrasena';
 import Inicio from './paginas/Inicio';
 import Productos from './paginas/Productos';
+import Usuarios from './paginas/Usuarios';
 
 export default function App() {
   return (
@@ -24,6 +25,14 @@ export default function App() {
           element={
             <RutaProtegida soloAdministrador>
               <Productos />
+            </RutaProtegida>
+          }
+        />
+        <Route
+          path="/usuarios"
+          element={
+            <RutaProtegida soloAdministrador>
+              <Usuarios />
             </RutaProtegida>
           }
         />

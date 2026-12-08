@@ -165,6 +165,14 @@ public class AutenticacionServicioTests
 
         public Task<bool> HayUsuariosAsync(CancellationToken ct) => Task.FromResult(Datos.Count > 0);
 
+        public Task<List<Usuario>> ListarAsync(CancellationToken ct) => Task.FromResult(Datos.ToList());
+
+        public Task<Usuario?> ObtenerParaModificarAsync(int id, CancellationToken ct) =>
+            Task.FromResult(Datos.FirstOrDefault(u => u.Id == id));
+
+        public Task<int> ContarAdministradoresActivosAsync(CancellationToken ct) =>
+            Task.FromResult(Datos.Count(u => u.Rol == Rol.Administrador && u.Activo));
+
         public void Agregar(Usuario usuario) => Datos.Add(usuario);
     }
 

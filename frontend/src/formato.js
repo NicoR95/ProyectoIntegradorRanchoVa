@@ -8,3 +8,7 @@ export const formatoCantidad = (valor, unidad) =>
   unidad === 'Kg' ? `${kilos.format(valor)} kg` : `${Math.trunc(valor)} u`;
 
 export const formatoMargen = (valor) => (valor == null ? '—' : `${porcentaje.format(valor)} %`);
+
+const fechaHora = new Intl.DateTimeFormat('es-UY', { dateStyle: 'short', timeStyle: 'short' });
+
+export const formatoFechaHora = (valor) => (valor ? fechaHora.format(new Date(valor)) : '—');

@@ -15,7 +15,7 @@ const menuGestion = [
   { texto: 'Ingresos de mercadería', proximamente: 'Próximo sprint' },
   { texto: 'Movimientos de stock', proximamente: 'Próximo sprint' },
   { texto: 'Proveedores', proximamente: 'Próximo sprint' },
-  { texto: 'Usuarios', proximamente: 'Próximo sprint' },
+  { ruta: '/usuarios', texto: 'Usuarios' },
   { texto: 'Reportes', proximamente: 'Incremento 3' },
 ];
 

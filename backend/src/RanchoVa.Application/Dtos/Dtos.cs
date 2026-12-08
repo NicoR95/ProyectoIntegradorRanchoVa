@@ -50,3 +50,22 @@ public record ActualizarProductoDto(
     int CategoriaId,
     decimal PrecioVenta,
     decimal StockMinimo);
+
+// ---------- Usuarios (CU-02) ----------
+public record UsuarioDto(
+    int Id,
+    string NombreUsuario,
+    string NombreCompleto,
+    Rol Rol,
+    bool Activo,
+    bool DebeCambiarContrasena,
+    DateTime FechaAlta,
+    DateTime? UltimoIngreso);
+
+/// <summary>Flujo básico de CU-02: el Administrador ingresa nombre, usuario, rol y contraseña temporal.</summary>
+public record CrearUsuarioDto(string NombreUsuario, string NombreCompleto, Rol Rol, string ContrasenaTemporal);
+
+/// <summary>Flujo 1a de CU-02: el nombre de usuario no se cambia, porque identifica a la persona en el historial.</summary>
+public record ActualizarUsuarioDto(string NombreCompleto, Rol Rol);
+
+public record RestablecerContrasenaDto(string ContrasenaTemporal);

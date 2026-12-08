@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RanchoVa.Application.Persistencia;
+using RanchoVa.Domain;
 using RanchoVa.Domain.Entidades;
 
 namespace RanchoVa.Infrastructure.Persistencia;
@@ -67,6 +68,18 @@ internal sealed class UsuarioRepositorio(RanchoVaDbContext db) : IUsuarioReposit
         db.Usuarios.AnyAsync(u => u.Id == id && u.Activo, ct);
 
     public Task<bool> HayUsuariosAsync(CancellationToken ct) => db.Usuarios.AnyAsync(ct);
+
+    public Task<List<Usuario>> ListarAsync(CancellationToken ct) =>
+        db.Usuarios.AsNoTracking()
+            .OrderByDescending(u => u.Activo)
+            .ThenBy(u => u.NombreCompleto)
+            .ToListAsync(ct);
+
+    public Task<Usuario?> ObtenerParaModificarAsync(int id, CancellationToken ct) =>
+        db.Usuarios.FirstOrDefaultAsync(u => u.Id == id, ct);
+
+    public Task<int> ContarAdministradoresActivosAsync(CancellationToken ct) =>
+        db.Usuarios.CountAsync(u => u.Rol == Rol.Administrador && u.Activo, ct);
 
     public void Agregar(Usuario usuario) => db.Usuarios.Add(usuario);
 }
