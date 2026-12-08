@@ -17,3 +17,7 @@ export const actualizarProducto = (id, datos) => api.put(`/api/productos/${id}`,
 export const desactivarProducto = (id) => api.post(`/api/productos/${id}/desactivar`);
 
 export const activarProducto = (id) => api.post(`/api/productos/${id}/activar`);
+
+// CP-49 y CP-50: búsqueda exacta por el código que lee el lector de código de barras.
+export const obtenerProductoPorCodigo = (codigo) =>
+  api.get(`/api/productos/codigo/${encodeURIComponent(codigo.trim())}`);

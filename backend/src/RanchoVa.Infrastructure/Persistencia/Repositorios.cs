@@ -48,6 +48,9 @@ internal sealed class ProductoRepositorio(RanchoVaDbContext db) : IProductoRepos
     public Task<bool> ExisteCodigoAsync(string codigo, int? excluirId, CancellationToken ct) =>
         db.Productos.AnyAsync(p => p.Codigo == codigo && p.Id != excluirId, ct);
 
+    public Task<Producto?> ObtenerPorCodigoAsync(string codigo, CancellationToken ct) =>
+        db.Productos.Include(p => p.Categoria).FirstOrDefaultAsync(p => p.Codigo == codigo, ct);
+
     public void Agregar(Producto producto) => db.Productos.Add(producto);
 }
 

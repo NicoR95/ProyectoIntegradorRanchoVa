@@ -18,6 +18,10 @@ public interface IProductoRepositorio
     Task<List<Producto>> BuscarAsync(string? texto, int? categoriaId, bool incluirInactivos, CancellationToken ct);
     Task<Producto?> ObtenerAsync(int id, CancellationToken ct);
     Task<bool> ExisteCodigoAsync(string codigo, int? excluirId, CancellationToken ct);
+
+    /// <summary>Búsqueda exacta por código, ya normalizado: es la que usa el lector de código de barras (CP-49).</summary>
+    Task<Producto?> ObtenerPorCodigoAsync(string codigo, CancellationToken ct);
+
     void Agregar(Producto producto);
 }
 

@@ -59,6 +59,32 @@ public class ProductoServicioTests
         Assert.Empty(_productos.Datos);
     }
 
+    [Fact] // CP-49
+    public async Task Buscar_por_codigo_de_barras_devuelve_el_producto_activo()
+    {
+        await _servicio.CrearAsync(Tomate("7730205031234"), CancellationToken.None);
+
+        var encontrado = await _servicio.ObtenerPorCodigoAsync(" 7730205031234 ", CancellationToken.None);
+
+        Assert.Equal("Tomate perita", encontrado.Nombre);
+        Assert.Equal(80m, encontrado.PrecioVenta);
+    }
+
+    [Fact] // CP-50
+    public async Task Buscar_por_codigo_inexistente_avisa_que_no_se_encontro()
+    {
+        await Assert.ThrowsAsync<NoEncontradoException>(() => _servicio.ObtenerPorCodigoAsync("0000000000000", CancellationToken.None));
+    }
+
+    [Fact] // CP-50
+    public async Task Buscar_por_codigo_de_un_producto_inactivo_no_lo_devuelve()
+    {
+        await _servicio.CrearAsync(Tomate("7730205031234"), CancellationToken.None);
+        _productos.Datos[0].Desactivar();
+
+        await Assert.ThrowsAsync<NoEncontradoException>(() => _servicio.ObtenerPorCodigoAsync("7730205031234", CancellationToken.None));
+    }
+
     // ---------- Implementaciones en memoria para las pruebas ----------
 
     private sealed class RepositorioProductosEnMemoria : IProductoRepositorio
@@ -73,6 +99,9 @@ public class ProductoServicioTests
 
         public Task<bool> ExisteCodigoAsync(string codigo, int? excluirId, CancellationToken ct) =>
             Task.FromResult(Datos.Any(p => p.Codigo == codigo && p.Id != excluirId));
+
+        public Task<Producto?> ObtenerPorCodigoAsync(string codigo, CancellationToken ct) =>
+            Task.FromResult(Datos.FirstOrDefault(p => p.Codigo == codigo));
 
         public void Agregar(Producto producto) => Datos.Add(producto);
     }
