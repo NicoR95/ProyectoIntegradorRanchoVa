@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using RanchoVa.Application.DatosDePrueba;
 using RanchoVa.Application.Servicios;
 
 namespace RanchoVa.Application;
@@ -7,9 +8,11 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddAplicacion(this IServiceCollection services)
     {
-        services.AddScoped<SesionServicio>();
+        services.AddScoped<AutenticacionServicio>();
+        services.AddScoped<AdministradorInicialServicio>();
         services.AddScoped<CategoriaServicio>();
         services.AddScoped<ProductoServicio>();
+        services.AddScoped<DatosDePruebaServicio>();
         return services;
     }
 }

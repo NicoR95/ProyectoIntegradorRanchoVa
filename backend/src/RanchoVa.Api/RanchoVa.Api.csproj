@@ -1,12 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
-  <!-- Capa de presentación: API REST. Autenticación con Amazon Cognito y autorización por rol. -->
+  <!-- Capa de presentación: API REST. Inicio de sesión propio con JWT y autorización por rol. -->
 
   <PropertyGroup>
     <UserSecretsId>ranchova-api</UserSecretsId>
   </PropertyGroup>
 
-    <ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RanchoVa.Application\RanchoVa.Application.csproj" />
+    <ProjectReference Include="..\RanchoVa.Infrastructure\RanchoVa.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.*" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.*" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.*">

@@ -7,7 +7,7 @@ public enum UnidadMedida
     Kg = 2
 }
 
-/// <summary>Rol del usuario. Coincide con el nombre del grupo en Amazon Cognito.</summary>
+/// <summary>Rol del usuario. El Administrador tiene además todos los permisos del Cajero.</summary>
 public enum Rol
 {
     Administrador = 1,

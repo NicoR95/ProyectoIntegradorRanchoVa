@@ -23,7 +23,15 @@ public interface IProductoRepositorio
 
 public interface IUsuarioRepositorio
 {
-    Task<Usuario?> ObtenerPorCognitoSubAsync(string cognitoSub, CancellationToken ct);
+    /// <summary>Busca por nombre de usuario ya normalizado (ver <see cref="Usuario.NormalizarNombreUsuario"/>).</summary>
+    Task<Usuario?> ObtenerPorNombreUsuarioAsync(string nombreUsuario, CancellationToken ct);
+    Task<Usuario?> ObtenerAsync(int id, CancellationToken ct);
+
+    /// <summary>Consulta liviana que la API hace en cada llamada para rechazar a usuarios desactivados (RN-11).</summary>
+    Task<bool> EstaActivoAsync(int id, CancellationToken ct);
+
+    Task<bool> HayUsuariosAsync(CancellationToken ct);
+    void Agregar(Usuario usuario);
 }
 
 public interface IUnidadDeTrabajo

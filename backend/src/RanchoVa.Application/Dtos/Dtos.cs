@@ -5,6 +5,17 @@ namespace RanchoVa.Application.Dtos;
 // ---------- Sesión (CU-01) ----------
 public record PerfilDto(string NombreUsuario, string NombreCompleto, Rol Rol);
 
+public record IniciarSesionDto(string NombreUsuario, string Contrasena);
+
+/// <summary>Primer ingreso: el usuario confirma la contraseña temporal y elige la definitiva (CU-01, flujo 2b).</summary>
+public record NuevaContrasenaDto(string NombreUsuario, string ContrasenaTemporal, string ContrasenaNueva);
+
+/// <summary>
+/// Resultado del inicio de sesión. Si <see cref="DebeCambiarContrasena"/> es true no se entrega token:
+/// primero hay que elegir la contraseña definitiva.
+/// </summary>
+public record ResultadoSesionDto(bool DebeCambiarContrasena, string? Token, DateTime? ExpiraEn, PerfilDto? Perfil);
+
 // ---------- Categorías (CU-03) ----------
 public record CategoriaDto(int Id, string Nombre, bool Activa);
 

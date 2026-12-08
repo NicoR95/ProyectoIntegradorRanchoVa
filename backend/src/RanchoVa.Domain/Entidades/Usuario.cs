@@ -3,36 +3,77 @@ using RanchoVa.Domain.Comun;
 namespace RanchoVa.Domain.Entidades;
 
 /// <summary>
-/// Ficha del usuario en RanchoVa!. La contraseña no se guarda: la gestiona Amazon Cognito.
-/// El usuario se identifica por el "sub" que Cognito incluye en el token.
+/// Usuario de RanchoVa! (CU-01, CU-02). La contraseña nunca se guarda: solo su hash
+/// (PBKDF2 con sal aleatoria), que no permite recuperar la contraseña original (RNF-01).
 /// </summary>
 public class Usuario
 {
+    public const int LargoMaximoNombreUsuario = 50;
+    public const int LargoMaximoNombreCompleto = 100;
+
     public int Id { get; private set; }
-    public string CognitoSub { get; private set; } = string.Empty;
     public string NombreUsuario { get; private set; } = string.Empty;
     public string NombreCompleto { get; private set; } = string.Empty;
+    public string ContrasenaHash { get; private set; } = string.Empty;
+
+    /// <summary>Contraseña temporal asignada por el Administrador: debe cambiarse en el próximo ingreso (CU-01, flujo 2b).</summary>
+    public bool DebeCambiarContrasena { get; private set; }
+
     public Rol Rol { get; private set; }
     public bool Activo { get; private set; } = true;
     public DateTime FechaAlta { get; private set; }
+    public DateTime? UltimoIngreso { get; private set; }
 
     private Usuario() { } // Requerido por EF Core
 
-    public Usuario(string cognitoSub, string nombreUsuario, string nombreCompleto, Rol rol)
+    /// <summary>Alta de un usuario con contraseña temporal (la elige el Administrador).</summary>
+    public Usuario(string nombreUsuario, string nombreCompleto, Rol rol, string hashContrasenaTemporal)
     {
-        if (string.IsNullOrWhiteSpace(cognitoSub))
-            throw new ReglaNegocioException("Falta el identificador de Cognito del usuario.");
         if (string.IsNullOrWhiteSpace(nombreUsuario))
             throw new ReglaNegocioException("El nombre de usuario es obligatorio.");
         if (string.IsNullOrWhiteSpace(nombreCompleto))
             throw new ReglaNegocioException("El nombre completo es obligatorio.");
+        if (string.IsNullOrWhiteSpace(hashContrasenaTemporal))
+            throw new ReglaNegocioException("Falta la contraseña temporal del usuario.");
 
-        CognitoSub = cognitoSub.Trim();
-        NombreUsuario = nombreUsuario.Trim().ToLowerInvariant();
-        NombreCompleto = nombreCompleto.Trim();
+        var normalizado = NormalizarNombreUsuario(nombreUsuario);
+        if (normalizado.Length > LargoMaximoNombreUsuario || normalizado.Any(char.IsWhiteSpace))
+            throw new ReglaNegocioException($"El nombre de usuario no puede tener espacios ni más de {LargoMaximoNombreUsuario} caracteres.");
+
+        var nombre = nombreCompleto.Trim();
+        if (nombre.Length > LargoMaximoNombreCompleto)
+            throw new ReglaNegocioException($"El nombre completo no puede superar los {LargoMaximoNombreCompleto} caracteres.");
+
+        NombreUsuario = normalizado;
+        NombreCompleto = nombre;
         Rol = rol;
+        ContrasenaHash = hashContrasenaTemporal;
+        DebeCambiarContrasena = true;
         FechaAlta = DateTime.UtcNow;
     }
+
+    /// <summary>"NRepetto " y "nrepetto" son el mismo usuario.</summary>
+    public static string NormalizarNombreUsuario(string nombreUsuario) => nombreUsuario.Trim().ToLowerInvariant();
+
+    /// <summary>El usuario eligió su contraseña definitiva (CU-01, flujo 2b).</summary>
+    public void EstablecerContrasena(string nuevoHash)
+    {
+        if (string.IsNullOrWhiteSpace(nuevoHash))
+            throw new ReglaNegocioException("Falta la contraseña nueva.");
+        ContrasenaHash = nuevoHash;
+        DebeCambiarContrasena = false;
+    }
+
+    /// <summary>El Administrador asigna una contraseña temporal nueva (CU-02, flujo 1a).</summary>
+    public void RestablecerContrasena(string hashTemporal)
+    {
+        if (string.IsNullOrWhiteSpace(hashTemporal))
+            throw new ReglaNegocioException("Falta la contraseña temporal.");
+        ContrasenaHash = hashTemporal;
+        DebeCambiarContrasena = true;
+    }
+
+    public void RegistrarIngreso() => UltimoIngreso = DateTime.UtcNow;
 
     // RN-11 (no dejar el sistema sin Administrador activo) se controla en el servicio de usuarios (CU-02, Sprint 4).
     public void Desactivar() => Activo = false;

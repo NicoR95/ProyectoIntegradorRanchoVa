@@ -18,6 +18,8 @@ public sealed class ManejadorErrores(IProblemDetailsService problemDetails, ILog
             ReglaNegocioException => (StatusCodes.Status400BadRequest, "Regla de negocio"),
             NoEncontradoException => (StatusCodes.Status404NotFound, "No encontrado"),
             ConflictoException => (StatusCodes.Status409Conflict, "Conflicto"),
+            CredencialesInvalidasException => (StatusCodes.Status401Unauthorized, "No autorizado"),
+            AccesoDenegadoException => (StatusCodes.Status403Forbidden, "Acceso denegado"),
             _ => (StatusCodes.Status500InternalServerError, "Error inesperado")
         };
 
