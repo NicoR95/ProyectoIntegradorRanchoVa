@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using RanchoVa.Application.Archivos;
 using RanchoVa.Application.Persistencia;
+using RanchoVa.Infrastructure.Archivos;
 using RanchoVa.Application.Seguridad;
 using RanchoVa.Infrastructure.Persistencia;
 using RanchoVa.Infrastructure.Seguridad;
@@ -10,7 +12,8 @@ namespace RanchoVa.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfraestructura(this IServiceCollection services, IConfiguration configuration)
+    /// <param name="carpetaRaiz">Carpeta de la API; los adjuntos se guardan en «Archivos» dentro de ella, salvo que se configure Archivos:Carpeta.</param>
+    public static IServiceCollection AddInfraestructura(this IServiceCollection services, IConfiguration configuration, string carpetaRaiz)
     {
         var cadena = configuration.GetConnectionString("RanchoVa")
             ?? throw new InvalidOperationException("Falta la cadena de conexión «RanchoVa» en appsettings.");
@@ -20,6 +23,12 @@ public static class DependencyInjection
         services.AddScoped<ICategoriaRepositorio, CategoriaRepositorio>();
         services.AddScoped<IProductoRepositorio, ProductoRepositorio>();
         services.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
+        services.AddScoped<IProveedorRepositorio, ProveedorRepositorio>();
+        services.AddScoped<IFacturaProveedorRepositorio, FacturaProveedorRepositorio>();
+
+        // Adjuntos de las facturas de proveedores (CU-22)
+        var carpetaArchivos = Path.Combine(carpetaRaiz, configuration["Archivos:Carpeta"] ?? "Archivos");
+        services.AddSingleton<IAlmacenArchivos>(new AlmacenArchivosLocal(carpetaArchivos));
         services.AddSingleton<IHasherContrasenas, HasherContrasenasPbkdf2>();
         return services;
     }

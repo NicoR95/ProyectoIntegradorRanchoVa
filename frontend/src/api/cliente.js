@@ -24,23 +24,28 @@ function primerErrorDeValidacion(datos) {
   return primero ? `Revisá los datos ingresados: ${primero}` : null;
 }
 
-async function solicitud(metodo, ruta, cuerpo) {
+async function enviar(metodo, ruta, cuerpo) {
   // Cada llamada envía el token de sesión que entregó la API al iniciar sesión (CU-01).
   const token = leerSesion()?.token;
+  // Un formulario con archivos (FormData) lo arma el navegador con su propio Content-Type.
+  const esFormulario = cuerpo instanceof FormData;
 
-  let respuesta;
   try {
-    respuesta = await fetch(config.apiUrl + ruta, {
+    return await fetch(config.apiUrl + ruta, {
       method: metodo,
       headers: {
-        'Content-Type': 'application/json',
+        ...(esFormulario || cuerpo === undefined ? {} : { 'Content-Type': 'application/json' }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+      body: cuerpo === undefined ? undefined : esFormulario ? cuerpo : JSON.stringify(cuerpo),
     });
   } catch {
     throw new ErrorApi(0, 'No se pudo conectar con el servidor. Revisá que la API esté en ejecución.');
   }
+}
+
+async function solicitud(metodo, ruta, cuerpo) {
+  const respuesta = await enviar(metodo, ruta, cuerpo);
 
   const texto = await respuesta.text();
   let datos = null;
@@ -50,18 +55,36 @@ async function solicitud(metodo, ruta, cuerpo) {
     datos = null;
   }
 
-  if (!respuesta.ok) {
-    // Fuera del inicio de sesión, un 401 significa que la sesión venció o el usuario fue desactivado.
-    if (respuesta.status === 401 && !ruta.startsWith('/api/auth/')) avisarSesionVencida();
-
-    const mensaje =
-      datos?.detail ??
-      primerErrorDeValidacion(datos) ??
-      mensajesPorEstado[respuesta.status] ??
-      `Error ${respuesta.status} al comunicarse con el servidor.`;
-    throw new ErrorApi(respuesta.status, mensaje);
-  }
+  if (!respuesta.ok) throw errorDeRespuesta(respuesta, ruta, datos);
   return datos;
+}
+
+function errorDeRespuesta(respuesta, ruta, datos) {
+  // Fuera del inicio de sesión, un 401 significa que la sesión venció o el usuario fue desactivado.
+  if (respuesta.status === 401 && !ruta.startsWith('/api/auth/')) avisarSesionVencida();
+
+  const mensaje =
+    datos?.detail ??
+    primerErrorDeValidacion(datos) ??
+    mensajesPorEstado[respuesta.status] ??
+    `Error ${respuesta.status} al comunicarse con el servidor.`;
+  return new ErrorApi(respuesta.status, mensaje);
+}
+
+// Descarga un archivo protegido (por ejemplo, la foto de una factura) y devuelve una URL local para verlo.
+// No alcanza con un enlace común, porque la API exige el token de sesión en el encabezado.
+async function archivo(ruta) {
+  const respuesta = await enviar('GET', ruta);
+  if (!respuesta.ok) {
+    let datos = null;
+    try {
+      datos = await respuesta.json();
+    } catch {
+      datos = null;
+    }
+    throw errorDeRespuesta(respuesta, ruta, datos);
+  }
+  return URL.createObjectURL(await respuesta.blob());
 }
 
 export function conParametros(ruta, parametros) {
@@ -77,4 +100,5 @@ export const api = {
   get: (ruta) => solicitud('GET', ruta),
   post: (ruta, cuerpo) => solicitud('POST', ruta, cuerpo),
   put: (ruta, cuerpo) => solicitud('PUT', ruta, cuerpo),
+  archivo,
 };

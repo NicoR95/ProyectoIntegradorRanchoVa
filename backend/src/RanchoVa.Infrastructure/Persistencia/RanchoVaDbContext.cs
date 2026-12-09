@@ -11,6 +11,8 @@ public class RanchoVaDbContext(DbContextOptions<RanchoVaDbContext> options) : Db
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<Categoria> Categorias => Set<Categoria>();
     public DbSet<Producto> Productos => Set<Producto>();
+    public DbSet<Proveedor> Proveedores => Set<Proveedor>();
+    public DbSet<FacturaProveedor> FacturasProveedor => Set<FacturaProveedor>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -29,7 +31,7 @@ public class RanchoVaDbContext(DbContextOptions<RanchoVaDbContext> options) : Db
         }
         catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
         {
-            // 2601 / 2627: violación de índice único (código de producto o nombre de categoría repetido).
+            // 2601 / 2627: violación de índice único (código de producto, nombre de categoría, usuario, RUT o número de factura repetido).
             throw new ConflictoException("Ya existe un registro con ese código o nombre.");
         }
     }

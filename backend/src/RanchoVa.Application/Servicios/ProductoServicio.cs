@@ -21,6 +21,19 @@ public sealed class ProductoServicio(
     public async Task<ProductoDto> ObtenerAsync(int id, CancellationToken ct)
         => ADto(await ObtenerEntidadAsync(id, ct));
 
+    /// <summary>
+    /// Búsqueda por código de barras (lector) o código interno. Solo devuelve productos activos,
+    /// porque la usa la venta: un producto inactivo no se puede vender (RN-12). CP-49 y CP-50.
+    /// </summary>
+    public async Task<ProductoDto> ObtenerPorCodigoAsync(string codigo, CancellationToken ct)
+    {
+        var producto = await productos.ObtenerPorCodigoAsync(Producto.NormalizarCodigo(codigo), ct);
+        if (producto is null || !producto.Activo)
+            throw new NoEncontradoException($"No hay ningún producto activo con el código {codigo.Trim()}.");
+
+        return ADto(producto);
+    }
+
     public async Task<ProductoDto> CrearAsync(CrearProductoDto datos, CancellationToken ct)
     {
         var categoria = await ObtenerCategoriaActivaAsync(datos.CategoriaId, ct);

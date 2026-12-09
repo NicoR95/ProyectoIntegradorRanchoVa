@@ -13,7 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Capas de la solución (sección 2.8 del documento)
 builder.Services.AddAplicacion();
-builder.Services.AddInfraestructura(builder.Configuration);
+builder.Services.AddInfraestructura(builder.Configuration, builder.Environment.ContentRootPath);
 
 // Presentación
 builder.Services

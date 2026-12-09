@@ -12,6 +12,9 @@ public static class DependencyInjection
         services.AddScoped<AdministradorInicialServicio>();
         services.AddScoped<CategoriaServicio>();
         services.AddScoped<ProductoServicio>();
+        services.AddScoped<UsuarioServicio>();
+        services.AddScoped<ProveedorServicio>();
+        services.AddScoped<FacturaProveedorServicio>();
         services.AddScoped<DatosDePruebaServicio>();
         return services;
     }

@@ -26,6 +26,10 @@ public class ProductosController(ProductoServicio servicio) : ControllerBase
     [HttpGet("{id:int}")]
     public Task<ProductoDto> Obtener(int id, CancellationToken ct) => servicio.ObtenerAsync(id, ct);
 
+    /// <summary>CP-49 y CP-50: busca un producto activo por el código que lee el lector de código de barras.</summary>
+    [HttpGet("codigo/{codigo}")]
+    public Task<ProductoDto> ObtenerPorCodigo(string codigo, CancellationToken ct) => servicio.ObtenerPorCodigoAsync(codigo, ct);
+
     [HttpPost]
     [Authorize(Policy = Politicas.Administrador)]
     public async Task<ActionResult<ProductoDto>> Crear(CrearProductoDto datos, CancellationToken ct)

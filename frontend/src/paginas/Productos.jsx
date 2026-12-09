@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { activarProducto, desactivarProducto, listarCategorias, listarProductos } from '../api/catalogo';
+import { activarProducto, desactivarProducto, listarCategorias, listarProductos, obtenerProductoPorCodigo } from '../api/catalogo';
 import ModalProducto from '../componentes/ModalProducto';
 import ModalCategoria from '../componentes/ModalCategoria';
 import { formatoCantidad, formatoMargen, formatoPrecio } from '../formato';
@@ -38,6 +38,19 @@ export default function Productos() {
     return () => clearTimeout(espera);
   }, [cargar]);
 
+  // CP-49 y CP-50: el lector de código de barras "escribe" el código y envía Enter.
+  // Con Enter se busca el código exacto y, si existe, se abre el producto.
+  const buscarPorCodigo = async (e) => {
+    if (e.key !== 'Enter' || !texto.trim()) return;
+    e.preventDefault();
+    try {
+      setModalProducto(await obtenerProductoPorCodigo(texto));
+      setError('');
+    } catch (err) {
+      setError(err.estado === 404 ? `No hay ningún producto activo con el código ${texto.trim()}.` : err.message);
+    }
+  };
+
   const cambiarEstado = async (p) => {
     const accion = p.activo ? 'desactivar' : 'activar';
     if (p.activo && !window.confirm(`¿Desactivar «${p.nombre}»? Dejará de aparecer en la venta, pero se conserva su historial.`)) return;
@@ -70,10 +83,11 @@ export default function Productos() {
         <input
           className="form-control"
           style={{ maxWidth: 320 }}
-          placeholder="Buscar por nombre o código…"
+          placeholder="Buscar por nombre o escanear el código…"
           aria-label="Buscar producto"
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
+          onKeyDown={buscarPorCodigo}
         />
         <div className="form-check form-switch align-self-center ms-2">
           <input

@@ -40,16 +40,26 @@ public class Usuario
         if (normalizado.Length > LargoMaximoNombreUsuario || normalizado.Any(char.IsWhiteSpace))
             throw new ReglaNegocioException($"El nombre de usuario no puede tener espacios ni más de {LargoMaximoNombreUsuario} caracteres.");
 
-        var nombre = nombreCompleto.Trim();
-        if (nombre.Length > LargoMaximoNombreCompleto)
-            throw new ReglaNegocioException($"El nombre completo no puede superar los {LargoMaximoNombreCompleto} caracteres.");
-
         NombreUsuario = normalizado;
-        NombreCompleto = nombre;
+        NombreCompleto = ValidarNombreCompleto(nombreCompleto);
         Rol = rol;
         ContrasenaHash = hashContrasenaTemporal;
         DebeCambiarContrasena = true;
         FechaAlta = DateTime.UtcNow;
+    }
+
+    /// <summary>El Administrador corrige el nombre que se muestra en pantalla (CU-02, flujo 1a).</summary>
+    public void CambiarNombreCompleto(string nombreCompleto) => NombreCompleto = ValidarNombreCompleto(nombreCompleto);
+
+    private static string ValidarNombreCompleto(string nombreCompleto)
+    {
+        if (string.IsNullOrWhiteSpace(nombreCompleto))
+            throw new ReglaNegocioException("El nombre completo es obligatorio.");
+
+        var nombre = nombreCompleto.Trim();
+        if (nombre.Length > LargoMaximoNombreCompleto)
+            throw new ReglaNegocioException($"El nombre completo no puede superar los {LargoMaximoNombreCompleto} caracteres.");
+        return nombre;
     }
 
     /// <summary>"NRepetto " y "nrepetto" son el mismo usuario.</summary>
@@ -75,7 +85,8 @@ public class Usuario
 
     public void RegistrarIngreso() => UltimoIngreso = DateTime.UtcNow;
 
-    // RN-11 (no dejar el sistema sin Administrador activo) se controla en el servicio de usuarios (CU-02, Sprint 4).
+    // RN-11 (no dejar el sistema sin Administrador activo) se controla en UsuarioServicio (CU-02),
+    // porque necesita saber cuántos Administradores activos hay en la base.
     public void Desactivar() => Activo = false;
 
     public void Activar() => Activo = true;
