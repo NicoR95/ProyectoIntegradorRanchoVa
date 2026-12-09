@@ -74,3 +74,35 @@ public record RestablecerContrasenaDto(string ContrasenaTemporal);
 public record ProveedorDto(int Id, string Nombre, string Rut, string? Telefono, bool Activo);
 
 public record GuardarProveedorDto(string Nombre, string Rut, string? Telefono);
+
+// ---------- Facturas y pagos a proveedores (CU-22, CU-23) ----------
+public record PagoProveedorDto(int Id, DateTime Fecha, decimal Importe, MedioPagoProveedor Medio, string? Referencia);
+
+public record FacturaProveedorDto(
+    int Id,
+    int ProveedorId,
+    string Proveedor,
+    string Numero,
+    DateTime Fecha,
+    DateOnly? Vencimiento,
+    decimal Importe,
+    decimal TotalPagado,
+    decimal Saldo,
+    EstadoFactura Estado,
+    bool Vencida,
+    bool TieneArchivo,
+    string? ArchivoNombre,
+    List<PagoProveedorDto> Pagos);
+
+public record CrearFacturaDto(int ProveedorId, string Numero, DateTime Fecha, DateOnly? Vencimiento, decimal Importe);
+
+public record RegistrarPagoDto(DateTime Fecha, decimal Importe, MedioPagoProveedor Medio, string? Referencia);
+
+/// <summary>Filtros de la pantalla Facturas. Las fechas filtran por la fecha de la factura.</summary>
+public record FiltroFacturasDto(int? ProveedorId, EstadoFactura? Estado, bool SoloVencidas, DateOnly? Desde, DateOnly? Hasta);
+
+/// <summary>Archivo subido desde la pantalla (foto o PDF de la factura).</summary>
+public sealed record ArchivoSubido(string NombreOriginal, long Tamano, Stream Contenido);
+
+/// <summary>Archivo para descargar o ver.</summary>
+public sealed record ArchivoDescarga(Stream Contenido, string Tipo, string Nombre);

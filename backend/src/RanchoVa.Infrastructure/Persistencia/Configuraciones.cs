@@ -77,3 +77,48 @@ internal sealed class ProveedorConfiguracion : IEntityTypeConfiguration<Proveedo
         b.HasIndex(p => p.Nombre);
     }
 }
+
+internal sealed class FacturaProveedorConfiguracion : IEntityTypeConfiguration<FacturaProveedor>
+{
+    public void Configure(EntityTypeBuilder<FacturaProveedor> b)
+    {
+        b.ToTable("FacturasProveedor");
+        b.HasKey(f => f.Id);
+        b.Property(f => f.Numero).HasMaxLength(FacturaProveedor.LargoMaximoNumero).IsRequired();
+        b.Property(f => f.Importe).HasPrecision(12, 2);
+        b.Property(f => f.ArchivoNombre).HasMaxLength(100);
+        b.Property(f => f.ArchivoClave).HasMaxLength(200);
+        b.Property(f => f.ArchivoTipo).HasMaxLength(50);
+
+        // Saldo, total pagado y estado se calculan (RN-18): no son columnas.
+        b.Ignore(f => f.Saldo);
+        b.Ignore(f => f.TotalPagado);
+        b.Ignore(f => f.Estado);
+
+        b.HasIndex(f => new { f.ProveedorId, f.Numero }).IsUnique(); // CP-52
+        b.HasIndex(f => f.Fecha);
+
+        b.HasOne(f => f.Proveedor)
+            .WithMany()
+            .HasForeignKey(f => f.ProveedorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        b.HasMany(f => f.Pagos)
+            .WithOne()
+            .HasForeignKey(p => p.FacturaProveedorId)
+            .OnDelete(DeleteBehavior.Restrict);
+        b.Navigation(f => f.Pagos).UsePropertyAccessMode(PropertyAccessMode.Field); // usa la lista privada _pagos
+    }
+}
+
+internal sealed class PagoProveedorConfiguracion : IEntityTypeConfiguration<PagoProveedor>
+{
+    public void Configure(EntityTypeBuilder<PagoProveedor> b)
+    {
+        b.ToTable("PagosProveedor");
+        b.HasKey(p => p.Id);
+        b.Property(p => p.Importe).HasPrecision(12, 2);
+        b.Property(p => p.Medio).HasConversion<string>().HasMaxLength(20);
+        b.Property(p => p.Referencia).HasMaxLength(PagoProveedor.LargoMaximoReferencia);
+    }
+}

@@ -110,3 +110,40 @@ internal sealed class ProveedorRepositorio(RanchoVaDbContext db) : IProveedorRep
 
     public void Agregar(Proveedor proveedor) => db.Proveedores.Add(proveedor);
 }
+
+internal sealed class FacturaProveedorRepositorio(RanchoVaDbContext db) : IFacturaProveedorRepositorio
+{
+    public Task<List<FacturaProveedor>> ListarAsync(int? proveedorId, DateOnly? desde, DateOnly? hasta, CancellationToken ct)
+    {
+        var consulta = db.FacturasProveedor.AsNoTracking()
+            .Include(f => f.Proveedor)
+            .Include(f => f.Pagos)
+            .AsQueryable();
+
+        if (proveedorId is not null)
+            consulta = consulta.Where(f => f.ProveedorId == proveedorId);
+        if (desde is not null)
+        {
+            var inicio = desde.Value.ToDateTime(TimeOnly.MinValue);
+            consulta = consulta.Where(f => f.Fecha >= inicio);
+        }
+        if (hasta is not null)
+        {
+            var fin = hasta.Value.AddDays(1).ToDateTime(TimeOnly.MinValue); // incluye todo el día «hasta»
+            consulta = consulta.Where(f => f.Fecha < fin);
+        }
+
+        return consulta.OrderByDescending(f => f.Fecha).ToListAsync(ct);
+    }
+
+    public Task<FacturaProveedor?> ObtenerAsync(int id, CancellationToken ct) =>
+        db.FacturasProveedor
+            .Include(f => f.Proveedor)
+            .Include(f => f.Pagos)
+            .FirstOrDefaultAsync(f => f.Id == id, ct);
+
+    public Task<bool> ExisteNumeroAsync(int proveedorId, string numero, CancellationToken ct) =>
+        db.FacturasProveedor.AnyAsync(f => f.ProveedorId == proveedorId && f.Numero == numero, ct);
+
+    public void Agregar(FacturaProveedor factura) => db.FacturasProveedor.Add(factura);
+}

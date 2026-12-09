@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { activarProveedor, desactivarProveedor, listarProveedores } from '../api/proveedores';
 import ModalProveedor from '../componentes/ModalProveedor';
 import { formatoRut } from '../formato';
@@ -96,6 +97,9 @@ export default function Proveedores() {
                   <span className={`badge ${p.activo ? 'text-bg-success' : 'text-bg-secondary'}`}>{p.activo ? 'Activo' : 'Inactivo'}</span>
                 </td>
                 <td className="text-end text-nowrap">
+                  <Link to={`/facturas?proveedorId=${p.id}`} className="btn btn-sm btn-outline-secondary me-1">
+                    Facturas
+                  </Link>
                   <button type="button" className="btn btn-sm btn-outline-secondary me-1" onClick={() => setModal(p)}>
                     Editar
                   </button>

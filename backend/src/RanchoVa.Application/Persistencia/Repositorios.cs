@@ -56,6 +56,18 @@ public interface IProveedorRepositorio
     void Agregar(Proveedor proveedor);
 }
 
+public interface IFacturaProveedorRepositorio
+{
+    /// <summary>Facturas con su proveedor y sus pagos, filtradas por proveedor y por fecha de la factura.</summary>
+    Task<List<FacturaProveedor>> ListarAsync(int? proveedorId, DateOnly? desde, DateOnly? hasta, CancellationToken ct);
+
+    /// <summary>Con seguimiento de cambios y con los pagos cargados, para registrar un pago o adjuntar el archivo.</summary>
+    Task<FacturaProveedor?> ObtenerAsync(int id, CancellationToken ct);
+
+    Task<bool> ExisteNumeroAsync(int proveedorId, string numero, CancellationToken ct);
+    void Agregar(FacturaProveedor factura);
+}
+
 public interface IUnidadDeTrabajo
 {
     /// <summary>Guarda todos los cambios en una única transacción.</summary>
