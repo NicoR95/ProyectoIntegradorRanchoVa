@@ -6,7 +6,12 @@ export const listarIngresos = ({ proveedorId, desde, hasta } = {}) =>
 
 export const obtenerIngreso = (id) => api.get(`/api/ingresos/${id}`);
 
-export const registrarIngreso = (datos) => api.post('/api/ingresos', datos);
+const conAviso = (r) => {
+  window.dispatchEvent(new Event('stock-cambiado')); // actualiza las alertas de stock (CU-12)
+  return r;
+};
+
+export const registrarIngreso = (datos) => api.post('/api/ingresos', datos).then(conAviso);
 
 // ---------- RN-21: el Administrador completa lo que registró el Cajero ----------
 export const completarCostosIngreso = (id, datos) => api.post(`/api/ingresos/${id}/costos`, datos);

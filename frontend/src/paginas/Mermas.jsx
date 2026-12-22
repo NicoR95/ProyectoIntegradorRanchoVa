@@ -239,7 +239,7 @@ export default function Mermas() {
                       </td>
                       <td className="text-end">{l.producto.costoReferencia != null ? formatoPrecio(perdida(l)) : <span className="text-secondary small">sin costo</span>}</td>
                       <td className="text-end">
-                        <button type="button" className="btn btn-sm btn-link text-danger" onClick={() => quitar(l.clave)}>Quitar</button>
+                        <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => quitar(l.clave)}>Quitar</button>
                       </td>
                     </tr>
                   );

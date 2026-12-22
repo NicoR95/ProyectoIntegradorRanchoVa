@@ -111,4 +111,25 @@ public sealed class StockServicio(
         m.Piezas,
         m.VentaId,
         m.IngresoMercaderiaId);
+
+    /// <summary>
+    /// CU-12 Consultar alertas de stock mínimo (RF-09): productos activos por debajo del mínimo, visibles para
+    /// ambos roles. Se calcula en cada consulta, así refleja siempre el último movimiento.
+    /// </summary>
+    public async Task<List<AlertaStockDto>> AlertasAsync(CancellationToken ct) =>
+        ArmarAlertas(await productos.BuscarAsync(null, null, false, ct));
+
+    /// <summary>Cálculo puro de las alertas: negativos, después en cero, después los más vacíos respecto del mínimo.</summary>
+    public static List<AlertaStockDto> ArmarAlertas(IEnumerable<Producto> lista) =>
+        lista
+            .Where(p => p.StockActual < p.StockMinimo)
+            .Select(p => new AlertaStockDto(
+                p.Id, p.Codigo, p.Nombre, p.Categoria?.Nombre ?? string.Empty, p.Unidad,
+                p.StockActual, p.StockMinimo,
+                Faltante: p.StockMinimo - p.StockActual,
+                Nivel: p.StockActual < 0 ? "Negativo" : p.StockActual == 0 ? "SinStock" : "Bajo"))
+            .OrderBy(a => a.Nivel switch { "Negativo" => 0, "SinStock" => 1, _ => 2 })
+            .ThenBy(a => a.StockMinimo == 0 ? 1m : a.StockActual / a.StockMinimo) // los más vacíos primero
+            .ThenBy(a => a.Nombre)
+            .ToList();
 }

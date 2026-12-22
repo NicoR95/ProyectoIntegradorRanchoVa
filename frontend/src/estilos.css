@@ -358,3 +358,43 @@ th.ordenable:hover { color: var(--rancho-verde-oscuro); }
 .hoja-a4.reporte th { text-align: left; border-bottom: 1.5px solid #000; padding: 1mm; }
 .hoja-a4.reporte td { padding: 0.8mm 1mm; }
 .hoja-a4.reporte .der { text-align: right; white-space: nowrap; }
+
+/* Indicadores del panel: comparación como etiqueta y acciones al pie */
+.tarjeta.indicador { display: flex; flex-direction: column; }
+.comparativa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: #6c757d;
+}
+.etiqueta-cambio {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-weight: 600;
+  background: #eef0f2;
+  color: #495057;
+  white-space: nowrap;
+}
+.etiqueta-cambio.sube { background: #e8f5e9; color: #1b5e20; }
+.etiqueta-cambio.baja { background: #fdecea; color: #b71c1c; }
+
+/* Alertas de stock (CU-12) */
+.barra-lateral .menu-item { display: flex; align-items: center; }
+.contador-menu {
+  margin-left: auto;
+  min-width: 1.4rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: #e53935;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.4rem;
+  text-align: center;
+}
+.tarjeta.alerta-stock { border-left: 4px solid #f9a825; background: #fffdf5; }
+.tarjeta.alerta-stock.urgente { border-left-color: #e53935; background: #fff8f7; }

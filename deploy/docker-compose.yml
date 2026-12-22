@@ -37,6 +37,7 @@ services:
       BaseDeDatos__AplicarMigraciones: "true"
       Proxy__Habilitado: "true"
       DatosDePrueba__Cargar: ${DATOS_DE_PRUEBA:-false}
+      DatosDePrueba__HistorialDias: ${DATOS_HISTORIAL_DIAS:-0}
       AdminInicial__NombreUsuario: ${ADMIN_USUARIO:-nrepetto}
       AdminInicial__NombreCompleto: ${ADMIN_NOMBRE:-Nicolás Repetto}
     volumes:

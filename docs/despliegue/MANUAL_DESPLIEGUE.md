@@ -166,6 +166,18 @@ bash deploy/restaurar.sh RanchoVa_20261221_030000.bak
 
 El script detiene la API, restaura la base, la vuelve a iniciar y pide confirmación antes de reemplazar nada. Después hay que hacer la prueba de humo. Nunca se debe borrar el volumen `datos-sql` (`docker compose down -v`) sin un respaldo verificado.
 
+### Datos de demostración y reseteo del servidor académico
+
+Con `DATOS_DE_PRUEBA=true` la API carga el catálogo de ejemplo y el usuario `cajero`. Con `DATOS_HISTORIAL_DIAS=60` además genera, si la base no tiene ventas, un historial ficticio coherente: proveedores, ingresos de mercadería, una caja por día con sus ventas y arqueo, mermas, salidas de caja y algunas anulaciones. Así los reportes, el panel y las alertas tienen datos para la demostración.
+
+Para volver la base a cero y regenerar esos datos (por ejemplo, antes de la defensa):
+
+```bash
+bash deploy/resetear-demo.sh
+```
+
+El script pide escribir `RESETEAR`, hace un respaldo, borra la base, reinicia la API y muestra las contraseñas temporales nuevas del Administrador y del cajero. Nunca debe usarse con datos reales del comercio.
+
 ## 12. Rollback
 
 1. Detener la versión con problemas: `docker compose stop api web`.

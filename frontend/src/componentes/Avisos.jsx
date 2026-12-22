@@ -119,10 +119,10 @@ export default function Avisos({ puedeGestionar, titulo = 'Notificaciones' }) {
                 </div>
                 {puedeGestionar && (
                   <div className="btn-group btn-group-sm">
-                    <button type="button" className="btn btn-link p-0 me-2" onClick={() => accion(() => fijarAviso(a.id, !a.fijado))}>
+                    <button type="button" className="btn btn-sm btn-outline-secondary me-1" onClick={() => accion(() => fijarAviso(a.id, !a.fijado))}>
                       {a.fijado ? 'Desfijar' : 'Fijar'}
                     </button>
-                    <button type="button" className="btn btn-link p-0 text-danger" onClick={() => accion(() => archivarAviso(a.id))}>
+                    <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => accion(() => archivarAviso(a.id))}>
                       Archivar
                     </button>
                   </div>

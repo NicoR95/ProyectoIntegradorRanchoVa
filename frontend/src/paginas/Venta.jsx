@@ -337,7 +337,7 @@ export default function Venta() {
                           </button>
                         </div>
                       )}
-                      <button type="button" className="btn btn-sm btn-link text-danger ms-auto" onClick={() => quitar(l.clave)}>
+                      <button type="button" className="btn btn-sm btn-outline-danger ms-auto" onClick={() => quitar(l.clave)}>
                         Quitar
                       </button>
                     </div>
@@ -628,7 +628,7 @@ function VentanaCobro({ subtotal, lineas, onCancelar, onConfirmar }) {
                 Cliente: <span className="fw-semibold">{cliente.nombre} {cliente.apellido}</span> · CI {cliente.cedula}
                 {cliente.convenio && <span className="badge text-bg-success ms-2">Convenio {cliente.convenio}</span>}
               </div>
-              <button type="button" className="btn btn-sm btn-link" onClick={() => setCliente(null)}>
+              <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setCliente(null)}>
                 Quitar
               </button>
             </div>
@@ -641,7 +641,7 @@ function VentanaCobro({ subtotal, lineas, onCancelar, onConfirmar }) {
               onCerrar={() => setVerCliente(false)}
             />
           ) : (
-            <button type="button" className="btn btn-sm btn-link px-0" onClick={() => setVerCliente(true)}>
+            <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setVerCliente(true)}>
               + Asociar cliente (opcional; si no, consumidor final)
             </button>
           )}
@@ -751,7 +751,7 @@ function SelectorCliente({ onElegir, onCerrar }) {
               {c.apellido}, {c.nombre} <small className="text-secondary">CI {c.cedula}</small>
             </button>
           ))}
-          <button type="button" className="btn btn-sm btn-link px-0" onClick={() => setNuevo({ cedula: texto.replace(/[^\d.-]/g, ''), nombre: '', apellido: '', telefono: '' })}>
+          <button type="button" className="btn btn-sm btn-outline-secondary mt-2" onClick={() => setNuevo({ cedula: texto.replace(/[^\d.-]/g, ''), nombre: '', apellido: '', telefono: '' })}>
             + Cliente nuevo
           </button>
         </>

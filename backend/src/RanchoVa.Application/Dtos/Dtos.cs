@@ -385,3 +385,16 @@ public record ResumenStockDto(
     decimal CostoMermas);
 
 public record ReporteStockDto(DateOnly Desde, DateOnly Hasta, DateTime Generado, ResumenStockDto Resumen, List<LineaReporteStockDto> Lineas);
+
+// ---------- Alertas de stock mínimo (CU-12, RF-09) ----------
+/// <summary>Nivel: «Negativo» (vendido sin stock, RN-01), «SinStock» (en cero) o «Bajo» (por debajo del mínimo).</summary>
+public record AlertaStockDto(
+    int ProductoId,
+    string Codigo,
+    string Nombre,
+    string Categoria,
+    UnidadMedida Unidad,
+    decimal StockActual,
+    decimal StockMinimo,
+    decimal Faltante,
+    string Nivel);

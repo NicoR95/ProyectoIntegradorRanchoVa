@@ -1,7 +1,12 @@
 import { api, conParametros } from './cliente';
 
 // ---------- CU-07: ventas y comprobante interno ----------
-export const registrarVenta = (datos) => api.post('/api/ventas', datos);
+const conAviso = (r) => {
+  window.dispatchEvent(new Event('stock-cambiado')); // actualiza las alertas de stock (CU-12)
+  return r;
+};
+
+export const registrarVenta = (datos) => api.post('/api/ventas', datos).then(conAviso);
 
 // RN-22: calcula los descuentos antes de cobrar (no guarda nada).
 export const cotizarVenta = (datos) => api.post('/api/ventas/cotizar', datos);
@@ -9,7 +14,7 @@ export const cotizarVenta = (datos) => api.post('/api/ventas/cotizar', datos);
 export const listarVentas = ({ cajaId, desde, hasta } = {}) => api.get(conParametros('/api/ventas', { cajaId, desde, hasta }));
 
 // CU-08: solo el Administrador; el servidor rechaza al Cajero (CP-05).
-export const anularVenta = (numero, motivo) => api.post(`/api/ventas/${numero}/anular`, { motivo });
+export const anularVenta = (numero, motivo) => api.post(`/api/ventas/${numero}/anular`, { motivo }).then(conAviso);
 
 export const obtenerComprobante = (numero) => api.get(`/api/ventas/${numero}/comprobante`);
 

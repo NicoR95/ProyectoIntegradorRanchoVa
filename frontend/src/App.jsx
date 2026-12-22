@@ -19,6 +19,7 @@ import Mermas from './paginas/Mermas';
 import Movimientos from './paginas/Movimientos';
 import ListaPrecios from './paginas/ListaPrecios';
 import ReporteStock from './paginas/ReporteStock';
+import AlertasStock from './paginas/AlertasStock';
 import Clientes from './paginas/Clientes';
 import Descuentos from './paginas/Descuentos';
 
@@ -128,6 +129,14 @@ export default function App() {
           element={
             <RutaProtegida soloAdministrador>
               <ReporteStock />
+            </RutaProtegida>
+          }
+        />
+        <Route
+          path="/alertas"
+          element={
+            <RutaProtegida>
+              <AlertasStock />
             </RutaProtegida>
           }
         />

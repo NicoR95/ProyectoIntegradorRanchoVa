@@ -25,6 +25,7 @@ public static class DependencyInjection
         services.AddScoped<ClienteServicio>();
         services.AddScoped<ComercioServicio>();
         services.AddScoped<DatosDePruebaServicio>();
+        services.AddScoped<GeneradorHistorial>();
         services.AddScoped<ReporteServicio>();
         return services;
     }

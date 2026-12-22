@@ -99,7 +99,7 @@ export default function Clientes() {
                 <td className="small">{c.fechaNacimiento ? formatoFecha(c.fechaNacimiento).slice(0, 5) : '—'}</td>
                 <td className="text-end text-nowrap">
                   <button type="button" className="btn btn-sm btn-outline-secondary me-1" onClick={() => setModal(c)}>Editar</button>
-                  <button type="button" className="btn btn-sm btn-link" onClick={() => cambiarEstado(c)}>{c.activo ? 'Desactivar' : 'Activar'}</button>
+                  <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => cambiarEstado(c)}>{c.activo ? 'Desactivar' : 'Activar'}</button>
                 </td>
               </tr>
             ))}
