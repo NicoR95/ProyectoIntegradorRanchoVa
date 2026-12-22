@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { useAlertasStock } from '../hooks/useAlertasStock';
 
 // Menú según el rol (mockups del Sprint 2). Las opciones de incrementos futuros se ven deshabilitadas.
 const menuMostrador = [
@@ -9,6 +10,7 @@ const menuMostrador = [
   { ruta: '/ventas', texto: 'Ventas' },
   { ruta: '/ingresos/nuevo', texto: 'Recibir mercadería' },
   { ruta: '/mermas', texto: 'Registrar merma' },
+  { ruta: '/alertas', texto: 'Alertas de stock', contador: true },
   { ruta: '/lista-precios', texto: 'Lista de precios' },
   { texto: 'Alertas de stock', proximamente: 'Incremento 2' },
 ];
@@ -27,7 +29,7 @@ const menuGestion = [
   { ruta: '/reportes/stock', texto: 'Reporte de stock' },
 ];
 
-function ItemMenu({ item }) {
+function ItemMenu({ item, alertas = 0 }) {
   if (item.proximamente) {
     return (
       <span className="menu-item deshabilitado" title={`Disponible en: ${item.proximamente}`}>
@@ -38,12 +40,14 @@ function ItemMenu({ item }) {
   return (
     <NavLink to={item.ruta} end={item.fin} className={({ isActive }) => `menu-item${isActive ? ' activo' : ''}`}>
       {item.texto}
+      {item.contador && alertas > 0 && <span className="contador-menu" title="Productos por debajo del stock mínimo">{alertas}</span>}
     </NavLink>
   );
 }
 
 export default function Layout() {
   const { perfil, esAdministrador, cerrarSesion } = useAuth();
+  const { alertas } = useAlertasStock(); // CU-12: contador siempre visible en el menú
   const navigate = useNavigate();
 
   const salir = async () => {
@@ -66,7 +70,7 @@ export default function Layout() {
         </div>
         <div className="seccion">Mostrador</div>
         {menuMostrador.map((item) => (
-          <ItemMenu key={item.texto} item={item} />
+          <ItemMenu key={item.texto} item={item} alertas={alertas.length} />
         ))}
         {esAdministrador && (
           <>

@@ -124,7 +124,7 @@ export default function Descuentos() {
                 </td>
                 <td className="text-end text-nowrap">
                   <button type="button" className="btn btn-sm btn-outline-secondary me-1" onClick={() => setModal(aFormulario(d))}>Editar</button>
-                  <button type="button" className="btn btn-sm btn-link" onClick={() => cambiarEstado(d)}>{d.activo ? 'Desactivar' : 'Activar'}</button>
+                  <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => cambiarEstado(d)}>{d.activo ? 'Desactivar' : 'Activar'}</button>
                 </td>
               </tr>
             ))}

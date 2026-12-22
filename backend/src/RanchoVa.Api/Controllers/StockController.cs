@@ -21,6 +21,10 @@ public class StockController(StockServicio servicio) : ControllerBase
     public Task<List<MovimientoDto>> RegistrarMermas(RegistrarMermasDto datos, CancellationToken ct) =>
         servicio.RegistrarMermasAsync(datos, User.UsuarioId(), ct);
 
+    /// <summary>CU-12: alertas de stock mínimo, para Cajero y Administrador (RF-09).</summary>
+    [HttpGet("alertas")]
+    public Task<List<AlertaStockDto>> Alertas(CancellationToken ct) => servicio.AlertasAsync(ct);
+
     [HttpPost("ajustes")]
     [Authorize(Policy = Politicas.Administrador)]
     public Task<ResultadoAjusteDto> Ajustar(AjusteStockDto datos, CancellationToken ct) =>

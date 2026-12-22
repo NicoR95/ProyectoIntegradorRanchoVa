@@ -30,6 +30,18 @@ public static class PrecargaDatos
                     "Datos de prueba: se creó el usuario «{Usuario}» (rol Cajero). Contraseña temporal: {Temporal}",
                     DatosDePruebaServicio.UsuarioCajero, temporal);
             }
+
+            // Historial ficticio para demostraciones (solo si la base no tiene ventas): «DatosDePrueba:HistorialDias»
+            var dias = app.Configuration.GetValue<int>("DatosDePrueba:HistorialDias");
+            if (dias > 0)
+            {
+                var generador = alcance.ServiceProvider.GetRequiredService<GeneradorHistorial>();
+                var resultado = await generador.GenerarAsync(dias, CancellationToken.None);
+                if (resultado is not null)
+                    app.Logger.LogInformation(
+                        "Datos de prueba: historial de {Dias} días con {Ventas} ventas, {Ingresos} ingresos, {Mermas} mermas y {Anulaciones} anulaciones.",
+                        resultado.Dias, resultado.Ventas, resultado.Ingresos, resultado.Mermas, resultado.Anulaciones);
+            }
         }
         catch (Exception ex)
         {

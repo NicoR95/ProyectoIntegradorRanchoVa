@@ -149,7 +149,7 @@ export default function ReporteStock() {
       {r?.sinCosto > 0 && (
         <div className="alert alert-light border small py-2">
           {r.sinCosto} productos no tienen costo de referencia (todavía no tuvieron un ingreso confirmado): no suman al valor a costo.{' '}
-          <button type="button" className="btn btn-sm btn-link p-0 align-baseline" onClick={() => setVista('sinCosto')}>Ver cuáles</button>
+          <button type="button" className="btn btn-sm btn-outline-secondary ms-2" onClick={() => setVista('sinCosto')}>Ver cuáles</button>
         </div>
       )}
 

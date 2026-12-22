@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { listarProductos } from '../api/catalogo';
 import { ajustarStock, listarMovimientos } from '../api/stock';
 import { formatoCantidad, formatoFechaHora } from '../formato';
@@ -22,8 +23,10 @@ const conSigno = (n, unidad) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${formatoCan
 
 // CU-19 Consultar movimientos de stock y CU-18 Registrar ajuste de inventario (solo Administrador).
 export default function Movimientos() {
+  const [parametros] = useSearchParams();
+  const productoInicial = parametros.get('producto') ?? ''; // desde Alertas de stock: «Ver movimientos»
   const [productos, setProductos] = useState([]);
-  const [filtros, setFiltros] = useState({ productoId: '', tipo: '', desde: haceDias(7), hasta: aISO(new Date()) });
+  const [filtros, setFiltros] = useState({ productoId: productoInicial, tipo: '', desde: haceDias(productoInicial ? 30 : 7), hasta: aISO(new Date()) });
   const [movimientos, setMovimientos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');

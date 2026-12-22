@@ -44,7 +44,8 @@ chmod 777 "$CARPETA/respaldos"   # SQL Server corre con su propio usuario dentro
 docker compose -f "$CARPETA/docker-compose.yml" --env-file "$CARPETA/.env" up -d --build
 
 echo "   Respaldo automático diario a las 03:00"
-( crontab -l 2>/dev/null | grep -v respaldar.sh; echo "0 3 * * * bash $CARPETA/respaldar.sh >> $CARPETA/respaldos/cron.log 2>&1" ) | crontab -
+# (sin «|| true», «crontab -l» sin tareas previas cortaba el script por set -e)
+{ crontab -l 2>/dev/null | grep -v respaldar.sh || true; echo "0 3 * * * bash $CARPETA/respaldar.sh >> $CARPETA/respaldos/cron.log 2>&1"; } | crontab -
 
 echo "== 6/6 Nginx y certificado HTTPS (Let's Encrypt) =="
 sed "s/DOMINIO/$DOMINIO/g" "$CARPETA/nginx-ranchova.conf" > /etc/nginx/sites-available/ranchova

@@ -7,6 +7,7 @@ import { listarFacturas } from '../api/facturas';
 import { listarIngresos } from '../api/ingresos';
 import { listarVentas, obtenerCajaActual } from '../api/ventas';
 import { formatoCantidad, formatoFecha, formatoMargen, formatoPrecio } from '../formato';
+import { ResumenAlertas } from './AlertasStock';
 
 // ---------- Fechas (todo en hora local del comercio) ----------
 const DIA = 24 * 60 * 60 * 1000;
@@ -48,6 +49,9 @@ function PanelCajero({ nombre }) {
     <>
       <h1 className="h4 fw-bold mb-1">Hola, {nombre.split(' ')[0]}</h1>
       <p className="text-secondary mb-4">{caja ? `Caja abierta · ${caja.cantidadVentas} ventas hoy` : caja === null ? 'No hay una caja abierta.' : ''}</p>
+      <div className="mb-3">
+        <ResumenAlertas />
+      </div>
       <div className="row g-3">
         {accesos.map((a) => (
           <div className="col-sm-6 col-xl-4" key={a.ruta}>
@@ -281,23 +285,32 @@ function calcular({ productos, ventas, facturas, ingresos }) {
 }
 
 // ---------- Piezas visuales ----------
-function Indicador({ titulo, valor, detalle, cambio, tono, enlace }) {
+// Tarjeta de indicador: valor, detalle y (si hay) la comparación en su propia línea, como etiqueta.
+function Indicador({ titulo, valor, detalle, cambio, comparacion, tono, enlace }) {
   return (
-    <div className="tarjeta h-100">
+    <div className="tarjeta indicador h-100">
       <div className="text-secondary small">{titulo}</div>
       <div className={`dato ${tono ?? ''}`}>{valor}</div>
-      <div className="small text-secondary">
-        {cambio != null && (
-          <span className={`fw-semibold me-1 ${cambio >= 0 ? 'text-success' : 'text-danger'}`}>
-            {cambio >= 0 ? '▲' : '▼'} {Math.abs(cambio)} %
-          </span>
-        )}
-        {detalle}
-      </div>
-      {enlace}
+      {detalle && <div className="small text-secondary">{detalle}</div>}
+      {comparacion && (
+        <div className="comparativa">
+          {cambio != null ? (
+            <span className={`etiqueta-cambio ${cambio > 0 ? 'sube' : cambio < 0 ? 'baja' : ''}`}>
+              {cambio > 0 ? '▲' : cambio < 0 ? '▼' : '='} {Math.abs(cambio)} %
+            </span>
+          ) : (
+            <span className="etiqueta-cambio">sin datos</span>
+          )}
+          <span>{comparacion}</span>
+        </div>
+      )}
+      {enlace && <div className="mt-auto pt-2">{enlace}</div>}
     </div>
   );
 }
+
+const diaDeHoy = () => new Date().toLocaleDateString('es-UY', { weekday: 'long' });
+const unaOVarias = (n, singular, plural) => `${n} ${n === 1 ? singular : plural}`;
 
 // Montos cortos para las barras: 850, 12k, 1,2M.
 const compacto = (v) => (v <= 0 ? '' : v < 1000 ? String(Math.round(v)) : v < 1e6 ? `${Math.round(v / 1000)}k` : `${(v / 1e6).toFixed(1).replace('.', ',')}M`);
@@ -355,12 +368,15 @@ function Resumen({ c, caja, irA }) {
 
   return (
     <>
+      <div className="mb-3">
+        <ResumenAlertas />
+      </div>
       <div className="row g-3 mb-3">
         <div className="col-sm-6 col-xl-3">
-          <Indicador titulo="Ventas de hoy" valor={formatoPrecio(c.hoy.total)} cambio={c.hoy.variacion} detalle={`${c.hoy.cantidad} ventas · vs. el mismo día de la semana pasada`} />
+          <Indicador titulo="Ventas de hoy" valor={formatoPrecio(c.hoy.total)} cambio={c.hoy.variacion} detalle={unaOVarias(c.hoy.cantidad, 'venta', 'ventas')} comparacion={`respecto al ${diaDeHoy()} pasado`} />
         </div>
         <div className="col-sm-6 col-xl-3">
-          <Indicador titulo="Ventas del mes" valor={formatoPrecio(c.mes.total)} cambio={c.mes.variacion} detalle="vs. el mes anterior al mismo día" />
+          <Indicador titulo="Ventas del mes" valor={formatoPrecio(c.mes.total)} cambio={c.mes.variacion} detalle={unaOVarias(c.mes.cantidad, 'venta', 'ventas')} comparacion="respecto al mes anterior a esta fecha" />
         </div>
         <div className="col-sm-6 col-xl-3">
           <Indicador
@@ -368,7 +384,7 @@ function Resumen({ c, caja, irA }) {
             valor={caja ? 'Abierta' : 'Cerrada'}
             tono={caja ? 'text-success' : 'text-secondary'}
             detalle={caja ? `Efectivo en caja ${formatoPrecio(caja.efectivoEsperado)}` : 'Hay que abrirla para vender'}
-            enlace={<Link to="/caja" className="small d-block mt-1">Ir a Caja</Link>}
+            enlace={<Link to="/caja" className="btn btn-sm btn-outline-secondary">Ir a Caja</Link>}
           />
         </div>
         <div className="col-sm-6 col-xl-3">
@@ -386,7 +402,7 @@ function Resumen({ c, caja, irA }) {
           <div className="tarjeta mb-3">
             <div className="d-flex align-items-center mb-2">
               <h2 className="h6 fw-bold mb-0 me-auto">Ventas de los últimos 14 días</h2>
-              <button type="button" className="btn btn-sm btn-link" onClick={() => irA('ventas')}>Ver estadísticas</button>
+              <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => irA('ventas')}>Ver estadísticas</button>
             </div>
             <Barras datos={c.porDia} valor={(d) => d.total} etiqueta={(d) => d.etiqueta} titulo="Ventas por día" resaltarUltima />
           </div>
@@ -402,9 +418,9 @@ function Resumen({ c, caja, irA }) {
                     <span className={`punto bg-${a.tono}`} />
                     <span className="me-auto">{a.texto}</span>
                     {a.ir ? (
-                      <button type="button" className="btn btn-sm btn-link" onClick={() => irA(a.ir)}>Ver</button>
+                      <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => irA(a.ir)}>Ver</button>
                     ) : (
-                      <Link to={a.ruta} className="btn btn-sm btn-link">Ver</Link>
+                      <Link to={a.ruta} className="btn btn-sm btn-outline-secondary">Ver</Link>
                     )}
                   </li>
                 ))}
@@ -518,7 +534,7 @@ function Ventas({ c }) {
     <>
       <div className="row g-3 mb-3">
         <div className="col-sm-6 col-xl-3">
-          <Indicador titulo="Ventas del mes" valor={formatoPrecio(c.mes.total)} cambio={c.mes.variacion} detalle={`${c.mes.cantidad} ventas`} />
+          <Indicador titulo="Ventas del mes" valor={formatoPrecio(c.mes.total)} cambio={c.mes.variacion} detalle={unaOVarias(c.mes.cantidad, 'venta', 'ventas')} comparacion="respecto al mes anterior a esta fecha" />
         </div>
         <div className="col-sm-6 col-xl-3">
           <Indicador titulo="Ticket promedio" valor={formatoPrecio(c.mes.ticket)} detalle="por venta, en el mes" />
@@ -612,7 +628,7 @@ function Productos({ c }) {
     <>
       <div className="row g-3 mb-3">
         <div className="col-sm-6 col-xl-3">
-          <Indicador titulo="Productos activos" valor={c.productos.length} detalle={`en ${c.categorias.length} categorías`} enlace={<Link to="/productos" className="small d-block mt-1">Ir al catálogo</Link>} />
+          <Indicador titulo="Productos activos" valor={c.productos.length} detalle={`en ${c.categorias.length} categorías`} enlace={<Link to="/productos" className="btn btn-sm btn-outline-secondary">Ir al catálogo</Link>} />
         </div>
         <div className="col-sm-6 col-xl-3">
           <Indicador titulo="Para reponer" valor={c.reponer.length} tono={c.reponer.length ? 'text-danger' : ''} detalle={`${c.sinStock.length} sin stock`} />
@@ -621,7 +637,7 @@ function Productos({ c }) {
           <Indicador titulo="Valor del stock" valor={formatoPrecio(c.valorStock)} detalle="a costo de referencia" />
         </div>
         <div className="col-sm-6 col-xl-3">
-          <Indicador titulo="Compras del mes" valor={formatoPrecio(c.comprasMes)} detalle="ingresos de mercadería" enlace={<Link to="/ingresos" className="small d-block mt-1">Ver ingresos</Link>} />
+          <Indicador titulo="Compras del mes" valor={formatoPrecio(c.comprasMes)} detalle="ingresos de mercadería" enlace={<Link to="/ingresos" className="btn btn-sm btn-outline-secondary">Ver ingresos</Link>} />
         </div>
       </div>
 

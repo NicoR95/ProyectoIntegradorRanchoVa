@@ -98,9 +98,13 @@ export default function Caja() {
                   <tr className="small text-secondary"><td colSpan="2">Débito y transferencia no se cuentan en el cajón (RN-08).</td></tr>
                 </tbody>
               </table>
-              <p className="small text-secondary mb-0">
-                {caja.cantidadVentas} ventas{caja.cantidadAnuladas > 0 && ` · ${caja.cantidadAnuladas} anuladas`} · <Link to="/venta">Ir a vender</Link> · <Link to="/ventas">Ver ventas</Link>
-              </p>
+              <div className="d-flex flex-wrap align-items-center gap-2">
+                <span className="small text-secondary me-auto">
+                  {caja.cantidadVentas} ventas{caja.cantidadAnuladas > 0 && ` · ${caja.cantidadAnuladas} anuladas`}
+                </span>
+                <Link to="/venta" className="btn btn-sm btn-rancho">Ir a vender</Link>
+                <Link to="/ventas" className="btn btn-sm btn-outline-secondary">Ver ventas</Link>
+              </div>
             </div>
           </div>
           <div className="col-md-6">

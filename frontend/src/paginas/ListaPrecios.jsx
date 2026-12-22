@@ -63,8 +63,8 @@ export default function ListaPrecios() {
               {c}
             </button>
           ))}
-          <button type="button" className="btn btn-link" onClick={() => setElegidas(new Set(categorias))}>Todas</button>
-          <button type="button" className="btn btn-link" onClick={() => setElegidas(new Set())}>Ninguna</button>
+          <button type="button" className="btn btn-outline-secondary" onClick={() => setElegidas(new Set(categorias))}>Todas</button>
+          <button type="button" className="btn btn-outline-secondary" onClick={() => setElegidas(new Set())}>Ninguna</button>
         </div>
       </div>
 
