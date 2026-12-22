@@ -1,0 +1,4 @@
+# Los scripts del servidor Linux siempre con fin de línea LF
+*.sh text eol=lf
+deploy/nginx-ranchova.conf text eol=lf
+frontend/nginx.conf text eol=lf

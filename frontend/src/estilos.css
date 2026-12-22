@@ -10,6 +10,114 @@ body {
   background: var(--rancho-fondo);
 }
 
+/* ---------- Tema: el azul de Bootstrap pasa al verde de la marca ---------- */
+:root {
+  --bs-primary: #2e7d32;
+  --bs-primary-rgb: 46, 125, 50;
+  --bs-link-color: #2e7d32;
+  --bs-link-color-rgb: 46, 125, 50;
+  --bs-link-hover-color: #1b5e20;
+  --bs-link-hover-color-rgb: 27, 94, 32;
+  --bs-focus-ring-color: rgba(46, 125, 50, 0.25);
+  --bs-border-radius: 0.5rem;
+}
+a { text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Botones "link" (Ver, Quitar, Activar…): acción secundaria, sin aspecto de hipervínculo */
+.btn-link {
+  --bs-btn-color: var(--rancho-verde);
+  --bs-btn-hover-color: var(--rancho-verde-oscuro);
+  --bs-btn-active-color: var(--rancho-verde-oscuro);
+  --bs-btn-focus-shadow-rgb: 46, 125, 50;
+  font-weight: 500;
+  text-decoration: none;
+}
+.btn-link:hover { text-decoration: underline; }
+.btn-link.btn-sm:not(.p-0):not(.px-0) {
+  border-radius: 0.4rem;
+}
+.btn-link.btn-sm:not(.p-0):not(.px-0):hover {
+  background: #e8f5e9;
+  text-decoration: none;
+}
+
+/* Pestañas: selector segmentado en lugar de solapas con texto azul */
+.nav-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  background: #fff;
+  border: 1px solid #e3e7e5;
+  border-radius: 0.65rem;
+}
+.nav-tabs .nav-link {
+  border: 0;
+  border-radius: 0.5rem;
+  color: #495057;
+  font-weight: 500;
+  padding: 0.4rem 0.95rem;
+  margin: 0;
+}
+.nav-tabs .nav-link:hover {
+  background: #eef4ef;
+  color: var(--rancho-verde-oscuro);
+}
+.nav-tabs .nav-link.active,
+.nav-tabs .nav-item.show .nav-link {
+  background: var(--rancho-verde);
+  color: #fff;
+}
+
+/* Selecciones, casillas y foco */
+.form-check-input:checked {
+  background-color: var(--rancho-verde);
+  border-color: var(--rancho-verde);
+}
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus,
+.btn:focus-visible {
+  border-color: #81c784;
+  box-shadow: 0 0 0 0.2rem rgba(46, 125, 50, 0.2);
+}
+.list-group-item.active {
+  background: var(--rancho-verde);
+  border-color: var(--rancho-verde);
+}
+.list-group-item-action:hover { background: #f1f8f1; }
+.text-bg-primary { background-color: var(--rancho-verde) !important; }
+.text-primary { color: var(--rancho-verde) !important; }
+.btn-outline-primary {
+  --bs-btn-color: var(--rancho-verde);
+  --bs-btn-border-color: var(--rancho-verde);
+  --bs-btn-hover-bg: var(--rancho-verde);
+  --bs-btn-hover-border-color: var(--rancho-verde);
+  --bs-btn-active-bg: var(--rancho-verde-oscuro);
+}
+
+/* Grupos de botones usados como selector (filtros, medios de pago, categorías) */
+.btn-group > .btn-rancho { z-index: 1; }
+.btn-outline-secondary {
+  --bs-btn-hover-bg: #eef4ef;
+  --bs-btn-hover-color: var(--rancho-verde-oscuro);
+  --bs-btn-hover-border-color: #a5c9a7;
+  --bs-btn-active-bg: #e0efe1;
+  --bs-btn-active-color: var(--rancho-verde-oscuro);
+  --bs-btn-active-border-color: #a5c9a7;
+}
+
+/* Tablas: encabezados más prolijos */
+.table > thead th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #6c757d;
+  font-weight: 600;
+  background: #fafbfa;
+}
+
 /* Botón principal */
 .btn-rancho {
   background: var(--rancho-verde);
@@ -135,3 +243,118 @@ body {
     width: 100%;
   }
 }
+
+/* ---------- Comprobante interno de 80 mm (RN-19) ----------
+   Al imprimir se oculta toda la aplicación y solo sale el ticket. El ancho útil de una
+   impresora térmica de 80 mm es de unos 72 mm. */
+.ticket {
+  width: 72mm;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #000;
+  background: #fff;
+}
+.ticket .centro { text-align: center; }
+.ticket .derecha { text-align: right; }
+.ticket .grande { font-size: 15px; font-weight: bold; }
+.ticket hr { border: 0; border-top: 1px dashed #000; margin: 4px 0; opacity: 1; }
+.ticket table { width: 100%; border-collapse: collapse; }
+.ticket td { padding: 0; vertical-align: top; }
+
+#area-impresion { display: none; }
+
+@media print {
+  @page { size: 80mm auto; margin: 0; }
+  body * { visibility: hidden; }
+  #area-impresion, #area-impresion * { visibility: visible; }
+  #area-impresion { display: block; position: absolute; top: 0; left: 0; padding: 2mm 4mm; }
+}
+
+/* ---------- Pantalla de venta ---------- */
+.venta-total { font-size: 2.4rem; font-weight: 700; line-height: 1; }
+
+/* Grilla de productos: tarjetas grandes para tocar con el dedo, con el color de la categoría arriba */
+.pos-grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.6rem;
+  max-height: calc(100vh - 300px);
+  min-height: 240px;
+  overflow-y: auto;
+  padding: 2px;
+}
+.pos-producto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-height: 92px;
+  padding: 0.6rem 0.7rem;
+  text-align: left;
+  background: #fff;
+  border: 1px solid #e4e7eb;
+  border-top: 5px solid #90a4ae;
+  border-radius: 10px;
+  transition: transform 0.05s, box-shadow 0.1s;
+}
+.pos-producto:hover { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
+.pos-producto:active { transform: scale(0.97); }
+.pos-producto .nombre { font-weight: 600; line-height: 1.2; }
+.pos-producto .precio { font-size: 1.05rem; font-weight: 700; color: var(--rancho-verde-oscuro); margin-top: auto; }
+.pos-producto .precio small { font-weight: 400; color: #6c757d; }
+
+/* Venta en curso: la lista se desplaza y el total y el botón Cobrar quedan siempre a la vista */
+.pos-ticket { display: flex; flex-direction: column; height: calc(100vh - 170px); min-height: 420px; position: sticky; top: 1rem; }
+.pos-lineas { flex: 1; overflow-y: auto; }
+.pos-linea { padding: 0.6rem 1rem; border-bottom: 1px solid #f0f2f4; }
+.pos-vuelto { font-size: 2rem; font-weight: 700; color: var(--rancho-verde-oscuro); line-height: 1; }
+
+/* Teclado numérico en pantalla */
+.pos-teclado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+.pos-teclado .btn { font-size: 1.3rem; padding: 0.55rem 0; }
+
+@media (max-width: 991px) {
+  .pos-ticket { height: auto; position: static; }
+  .pos-lineas { max-height: 45vh; }
+  .pos-grilla { max-height: 50vh; }
+}
+
+/* ---------- Panel de inicio ---------- */
+.grafico-barras { display: flex; align-items: stretch; gap: 4px; height: 190px; }
+.grafico-barras .columna { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.grafico-barras .zona { flex: 1; position: relative; }
+.grafico-barras .barra { position: absolute; left: 0; right: 0; bottom: 0; background: #a5d6a7; border-radius: 4px 4px 0 0; min-height: 2px; }
+.grafico-barras .barra.actual { background: var(--rancho-verde); }
+.grafico-barras .columna:hover .barra { background: var(--rancho-verde-oscuro); }
+.grafico-barras .valor { font-size: 0.68rem; text-align: center; color: #6c757d; white-space: nowrap; }
+.grafico-barras .etiqueta { font-size: 0.68rem; text-align: center; color: #6c757d; white-space: nowrap; overflow: hidden; margin-top: 2px; }
+.punto { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.tarjeta.acceso { color: inherit; transition: box-shadow 0.1s; }
+.tarjeta.acceso:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); }
+.tarjeta.acceso.principal { background: var(--rancho-verde); border-color: var(--rancho-verde); color: #fff; }
+
+/* ---------- Canal interno (avisos) ---------- */
+.aviso { padding: 0.55rem 0.25rem; border-bottom: 1px solid #f0f2f4; }
+.aviso.fijado { background: #fffbea; border-left: 3px solid #f9a825; padding-left: 0.5rem; }
+
+/* ---------- Lista de precios para imprimir en A4 ---------- */
+@page hoja { size: A4; margin: 12mm; }
+.hoja-a4 { page: hoja; width: 186mm; font-family: Arial, sans-serif; color: #000; }
+.hoja-a4 h1 { font-size: 16pt; margin: 0; }
+.hoja-a4 h2 { font-size: 12pt; margin: 6mm 0 2mm; border-bottom: 1.5px solid #000; padding-bottom: 1mm; break-after: avoid; }
+.hoja-a4 table { width: 100%; border-collapse: collapse; font-size: 11pt; }
+.hoja-a4 td { padding: 1.2mm 1mm; border-bottom: 0.5px solid #bbb; }
+.hoja-a4 td.precio { text-align: right; font-weight: bold; white-space: nowrap; }
+.hoja-a4 .columnas { columns: 2; column-gap: 8mm; }
+.hoja-a4 tr { break-inside: avoid; }
+
+/* Reporte de stock (CU-17) */
+th.ordenable { cursor: pointer; user-select: none; white-space: nowrap; }
+th.ordenable:hover { color: var(--rancho-verde-oscuro); }
+.tarjeta-clic { cursor: pointer; transition: box-shadow 0.15s, transform 0.15s; }
+.tarjeta-clic:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); transform: translateY(-1px); }
+.hoja-a4.reporte table { font-size: 9pt; }
+.hoja-a4.reporte th { text-align: left; border-bottom: 1.5px solid #000; padding: 1mm; }
+.hoja-a4.reporte td { padding: 0.8mm 1mm; }
+.hoja-a4.reporte .der { text-align: right; white-space: nowrap; }

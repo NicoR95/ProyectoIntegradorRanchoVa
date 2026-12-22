@@ -41,7 +41,7 @@ public class ProductosController(ProductoServicio servicio) : ControllerBase
     [HttpPut("{id:int}")]
     [Authorize(Policy = Politicas.Administrador)]
     public Task<ProductoDto> Actualizar(int id, ActualizarProductoDto datos, CancellationToken ct) =>
-        servicio.ActualizarAsync(id, datos, ct);
+        servicio.ActualizarAsync(id, datos, ct, User.UsuarioId());
 
     [HttpPost("{id:int}/desactivar")]
     [Authorize(Policy = Politicas.Administrador)]

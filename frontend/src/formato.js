@@ -17,6 +17,17 @@ export const formatoFechaHora = (valor) => (valor ? fechaHora.format(new Date(va
 export const formatoRut = (rut) =>
   rut && rut.length === 12 ? `${rut.slice(0, 2)} ${rut.slice(2, 8)} ${rut.slice(8, 11)} ${rut.slice(11)}` : rut;
 
+// Cédula de 8 dígitos con el formato habitual: 1.234.567-2
+export const formatoCedula = (ci) => {
+  if (!ci || ci.length !== 8) return ci;
+  const numero = Number(ci.slice(0, 7)).toLocaleString('es-UY');
+  return `${numero}-${ci.slice(7)}`;
+};
+
+// Documento de un proveedor: RUT (empresas) o cédula (productores familiares, RN-20)
+export const formatoDocumento = (tipo, documento) =>
+  tipo === 'Cedula' ? `CI ${formatoCedula(documento)}` : `RUT ${formatoRut(documento)}`;
+
 // "2026-12-10" → "10/12/2026" (sin pasar por Date, para que la zona horaria no cambie el día)
 export const formatoFecha = (valor) => {
   if (!valor) return '—';
@@ -45,3 +56,25 @@ export function leerImporte(texto) {
   else normal = t.replace(/\./g, '');
   return /^\d+(\.\d+)?$/.test(normal) ? Number(normal) : NaN;
 }
+
+// Cálculo de una línea de ingreso (CU-05), igual que en el servidor (RN-14), para mostrarlo mientras se carga.
+// Devuelve null si faltan datos.
+export function calcularLineaIngreso({ porEmpaque, esMercado, empaque, tarifaComprador, cantidadEmpaques, precioPorEmpaque, cantidad, costoUnitario }) {
+  if (!(cantidad > 0)) return null;
+  if (porEmpaque) {
+    if (!empaque || !(cantidadEmpaques > 0) || !(precioPorEmpaque > 0)) return null;
+    const mercaderia = cantidadEmpaques * precioPorEmpaque;
+    const flete = esMercado ? cantidadEmpaques * empaque.tarifaFlete : 0;
+    const comprador = esMercado && empaque.cuentaComoBulto ? cantidadEmpaques * (tarifaComprador || 0) : 0;
+    const total = mercaderia + flete + comprador;
+    return { mercaderia, flete, comprador, total, costoUnitario: Math.round((total / cantidad) * 100) / 100 };
+  }
+  if (!(costoUnitario > 0)) return null;
+  const mercaderia = Math.round(cantidad * costoUnitario * 100) / 100;
+  return { mercaderia, flete: 0, comprador: 0, total: mercaderia, costoUnitario };
+}
+
+// RN-03: margen (%) = (precio − costo) / precio × 100
+export const calcularMargen = (precio, costo) => (precio > 0 && costo > 0 ? Math.round(((precio - costo) / precio) * 1000) / 10 : null);
+
+export const textoOrigen = { CompraMercado: 'Compra en el mercado', EntregaProveedor: 'Entrega del proveedor' };

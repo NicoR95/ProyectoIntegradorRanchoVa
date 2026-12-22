@@ -187,7 +187,7 @@ public class FacturaProveedorServicioTests
 
         public Task<List<Proveedor>> ListarAsync(string? texto, bool incluirInactivos, CancellationToken ct) => Task.FromResult(_datos.ToList());
         public Task<Proveedor?> ObtenerAsync(int id, CancellationToken ct) => Task.FromResult(_datos.FirstOrDefault(p => p.Id == id));
-        public Task<bool> ExisteRutAsync(string rut, int? excluirId, CancellationToken ct) => Task.FromResult(_datos.Any(p => p.Rut == rut));
+        public Task<bool> ExisteDocumentoAsync(string documento, int? excluirId, CancellationToken ct) => Task.FromResult(_datos.Any(p => p.Documento == documento));
 
         public void Agregar(Proveedor proveedor)
         {

@@ -25,6 +25,12 @@ public class Producto
 
     public decimal StockActual { get; private set; }
     public decimal StockMinimo { get; private set; }
+
+    /// <summary>
+    /// RN-16: peso promedio de una pieza (kg), solo para productos por peso. Permite registrar la merma
+    /// contando piezas; el sistema la convierte a kg. Es una estimación.
+    /// </summary>
+    public decimal? PesoPromedioPieza { get; private set; }
     public bool Activo { get; private set; } = true;
 
     /// <summary>Control de concurrencia optimista: evita que dos operaciones simultáneas dejen el stock inconsistente.</summary>
@@ -86,7 +92,7 @@ public class Producto
             throw new ReglaNegocioException($"Las cantidades en kg admiten hasta {DecimalesKg} decimales.");
     }
 
-    /// <summary>RN-02: el costo de referencia es el costo unitario del último ingreso. Lo usará CU-05.</summary>
+    /// <summary>RN-02: el costo de referencia es el costo unitario del último ingreso (CU-05).</summary>
     public void ActualizarCostoReferencia(decimal costoUnitario)
     {
         if (costoUnitario <= 0)
@@ -95,7 +101,113 @@ public class Producto
         CostoReferencia = decimal.Round(costoUnitario, 2);
     }
 
+    /// <summary>
+    /// Suma stock por un ingreso de mercadería (CU-05). Devuelve el stock resultante, que queda
+    /// registrado en el movimiento de stock.
+    /// </summary>
+    public decimal SumarStock(decimal cantidad)
+    {
+        if (cantidad <= 0)
+            throw new ReglaNegocioException("La cantidad a ingresar debe ser mayor a cero.");
+        ValidarCantidad(cantidad);
+
+        StockActual += cantidad;
+        return StockActual;
+    }
+
+    /// <summary>
+    /// Descuenta stock por una venta (CU-07). RN-01: se permite que quede negativo, porque el producto está
+    /// físicamente en el mostrador; quien llama marca la venta para revisión. Devuelve el stock resultante.
+    /// </summary>
+    public decimal DescontarStock(decimal cantidad)
+    {
+        if (cantidad <= 0)
+            throw new ReglaNegocioException("La cantidad debe ser mayor a cero.");
+        ValidarCantidad(cantidad);
+
+        StockActual -= cantidad;
+        return StockActual;
+    }
+
     /// <summary>RN-03: margen (%) = (precio de venta − costo de referencia) / precio de venta × 100.</summary>
+    /// <summary>RN-16: define o quita el peso promedio por pieza. Solo aplica a productos por peso.</summary>
+    public void DefinirPesoPromedioPieza(decimal? pesoKg)
+    {
+        if (pesoKg is null)
+        {
+            PesoPromedioPieza = null;
+            return;
+        }
+        if (Unidad != UnidadMedida.Kg)
+            throw new ReglaNegocioException("El peso promedio por pieza solo se usa en productos que se venden por kg.");
+        if (pesoKg <= 0 || pesoKg > 30)
+            throw new ReglaNegocioException("El peso promedio por pieza debe ser mayor que 0 y menor que 30 kg.");
+
+        PesoPromedioPieza = decimal.Round(pesoKg.Value, DecimalesKg);
+    }
+
+    /// <summary>
+    /// CU-06 Registrar merma: descuenta lo que se tiró y devuelve el movimiento. La cantidad se indica
+    /// en kg o unidades, o en piezas para los productos por peso que tienen peso promedio (RN-16).
+    /// Si el stock registrado no alcanza, queda negativo (la mercadería existía): se ve en la consulta.
+    /// </summary>
+    public MovimientoStock RegistrarMerma(decimal? cantidad, int? piezas, TurnoReposicion turno, MotivoMerma motivo,
+        string? comentario, int usuarioId, DateTime fecha)
+    {
+        if (!Activo)
+            throw new ReglaNegocioException($"«{Nombre}» está desactivado: no se registran mermas (RN-12).");
+        if (!Enum.IsDefined(turno))
+            throw new ReglaNegocioException("Elegí el turno de reposición.");
+        if (!Enum.IsDefined(motivo))
+            throw new ReglaNegocioException("Elegí el motivo de la merma (RN-09)."); // CP-32
+        comentario = string.IsNullOrWhiteSpace(comentario) ? null : comentario.Trim();
+        if (motivo == MotivoMerma.Otro && comentario is null)
+            throw new ReglaNegocioException("Si el motivo es «Otro», escribí cuál es (RN-09)."); // CP-32
+
+        if ((cantidad is null) == (piezas is null))
+            throw new ReglaNegocioException("Indicá la cantidad o las piezas, no las dos.");
+
+        decimal kilosOUnidades;
+        if (piezas is { } n)
+        {
+            if (Unidad != UnidadMedida.Kg || PesoPromedioPieza is null)
+                throw new ReglaNegocioException($"«{Nombre}» no tiene peso promedio por pieza: ingresá la cantidad en {(Unidad == UnidadMedida.Kg ? "kg" : "unidades")}.");
+            if (n <= 0)
+                throw new ReglaNegocioException("La cantidad de piezas debe ser mayor a cero.");
+            kilosOUnidades = decimal.Round(n * PesoPromedioPieza.Value, DecimalesKg); // RN-16
+        }
+        else
+        {
+            kilosOUnidades = cantidad!.Value;
+            if (kilosOUnidades <= 0)
+                throw new ReglaNegocioException("La cantidad de la merma debe ser mayor a cero.");
+            ValidarCantidad(kilosOUnidades); // CP-33
+        }
+
+        StockActual -= kilosOUnidades;
+        return MovimientoStock.PorMerma(this, kilosOUnidades, StockActual, usuarioId, fecha, turno, motivo, comentario, piezas);
+    }
+
+    /// <summary>
+    /// CU-18 Registrar ajuste de inventario: deja el stock en lo contado y registra la diferencia (CP-34).
+    /// Si lo contado coincide con lo registrado no hay movimiento y devuelve null (CP-36).
+    /// </summary>
+    public MovimientoStock? AjustarStock(decimal stockContado, string? motivo, int usuarioId, DateTime fecha)
+    {
+        if (string.IsNullOrWhiteSpace(motivo))
+            throw new ReglaNegocioException("El ajuste requiere un motivo (RN-09).");
+        if (stockContado < 0)
+            throw new ReglaNegocioException("El stock contado no puede ser negativo.");
+        ValidarCantidad(stockContado);
+
+        var diferencia = stockContado - StockActual;
+        if (diferencia == 0)
+            return null;
+
+        StockActual = stockContado;
+        return MovimientoStock.PorAjuste(this, diferencia, StockActual, usuarioId, fecha, motivo.Trim());
+    }
+
     public decimal? CalcularMargen()
     {
         if (CostoReferencia is null || PrecioVenta == 0)

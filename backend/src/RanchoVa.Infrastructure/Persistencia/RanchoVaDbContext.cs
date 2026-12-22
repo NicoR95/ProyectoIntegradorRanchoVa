@@ -13,6 +13,17 @@ public class RanchoVaDbContext(DbContextOptions<RanchoVaDbContext> options) : Db
     public DbSet<Producto> Productos => Set<Producto>();
     public DbSet<Proveedor> Proveedores => Set<Proveedor>();
     public DbSet<FacturaProveedor> FacturasProveedor => Set<FacturaProveedor>();
+    public DbSet<TipoEmpaque> TiposEmpaque => Set<TipoEmpaque>();
+    public DbSet<RangoEmpaque> RangosEmpaque => Set<RangoEmpaque>();
+    public DbSet<IngresoMercaderia> IngresosMercaderia => Set<IngresoMercaderia>();
+    public DbSet<MovimientoStock> MovimientosStock => Set<MovimientoStock>();
+    public DbSet<Caja> Cajas => Set<Caja>();
+    public DbSet<Venta> Ventas => Set<Venta>();
+    public DbSet<Cliente> Clientes => Set<Cliente>();
+    public DbSet<DatosComercio> DatosComercio => Set<DatosComercio>();
+    public DbSet<Aviso> Avisos => Set<Aviso>();
+    public DbSet<Descuento> Descuentos => Set<Descuento>();
+    public DbSet<SalidaCaja> SalidasCaja => Set<SalidaCaja>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

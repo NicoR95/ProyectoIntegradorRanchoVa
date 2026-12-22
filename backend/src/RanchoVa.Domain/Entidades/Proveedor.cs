@@ -5,27 +5,34 @@ namespace RanchoVa.Domain.Entidades;
 /// <summary>
 /// Proveedor que entrega mercadería al comercio (CU-04, RF-03). Los ingresos de mercadería (CU-05)
 /// se registran contra un proveedor, por eso no se borra: se desactiva y conserva su historial.
+/// Puede ser una empresa, identificada por su RUT, o un productor familiar, identificado por su cédula (RN-20).
 /// </summary>
 public class Proveedor
 {
     public const int LargoMaximoNombre = 100;
     public const int LargoRut = 12;
+    public const int LargoMaximoDocumento = 12;
     public const int LargoMaximoTelefono = 30;
 
     public int Id { get; private set; }
     public string Nombre { get; private set; } = string.Empty;
 
-    /// <summary>RUT de 12 dígitos, guardado sin puntos ni guiones.</summary>
-    public string Rut { get; private set; } = string.Empty;
+    public TipoDocumento TipoDocumento { get; private set; } = TipoDocumento.Rut;
+
+    /// <summary>RUT de 12 dígitos o cédula de 8 dígitos, guardado sin puntos ni guiones.</summary>
+    public string Documento { get; private set; } = string.Empty;
+
+    /// <summary>Productor familiar: se registra con cédula en lugar de RUT.</summary>
+    public bool EsProductor => TipoDocumento == TipoDocumento.Cedula;
 
     public string? Telefono { get; private set; }
     public bool Activo { get; private set; } = true;
 
     private Proveedor() { } // Requerido por EF Core
 
-    public Proveedor(string nombre, string rut, string? telefono)
+    public Proveedor(string nombre, string documento, string? telefono, TipoDocumento tipo = TipoDocumento.Rut)
     {
-        Rut = NormalizarRut(rut);
+        CambiarDocumento(tipo, documento);
         ActualizarDatos(nombre, telefono);
     }
 
@@ -46,8 +53,20 @@ public class Proveedor
         Telefono = tel;
     }
 
-    /// <summary>Corrige un RUT mal ingresado. Se vuelve a validar el dígito verificador.</summary>
-    public void CambiarRut(string rut) => Rut = NormalizarRut(rut);
+    /// <summary>Corrige el documento o el tipo (por ejemplo, un productor que sacó RUT). Se vuelve a validar.</summary>
+    public void CambiarDocumento(TipoDocumento tipo, string documento)
+    {
+        Documento = NormalizarDocumento(tipo, documento);
+        TipoDocumento = tipo;
+    }
+
+    /// <summary>Valida y normaliza el documento según su tipo: RUT (CP-27) o cédula (CP-79).</summary>
+    public static string NormalizarDocumento(TipoDocumento tipo, string? documento) => tipo switch
+    {
+        TipoDocumento.Rut => NormalizarRut(documento),
+        TipoDocumento.Cedula => Cliente.NormalizarCedula(documento),
+        _ => throw new ReglaNegocioException("El tipo de documento no es válido."),
+    };
 
     public void Desactivar() => Activo = false;
 

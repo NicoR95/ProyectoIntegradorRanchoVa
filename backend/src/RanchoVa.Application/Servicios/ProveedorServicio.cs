@@ -16,11 +16,14 @@ public sealed class ProveedorServicio(IProveedorRepositorio proveedores, IUnidad
 
     public async Task<ProveedorDto> ObtenerAsync(int id, CancellationToken ct) => ADto(await ObtenerEntidadAsync(id, ct));
 
-    /// <summary>CP-26: proveedor con RUT válido. CP-27: RUT inválido o repetido, no se registra.</summary>
+    /// <summary>
+    /// CP-26: proveedor con RUT válido. CP-27: RUT inválido o repetido, no se registra.
+    /// CP-79: productor familiar con cédula válida. CP-80: cédula inválida o repetida, no se registra.
+    /// </summary>
     public async Task<ProveedorDto> CrearAsync(GuardarProveedorDto datos, CancellationToken ct)
     {
-        var proveedor = new Proveedor(datos.Nombre, datos.Rut, datos.Telefono); // valida el RUT (CP-27)
-        await ExigirRutLibreAsync(proveedor.Rut, null, ct);
+        var proveedor = new Proveedor(datos.Nombre, datos.Documento, datos.Telefono, datos.TipoDocumento); // valida el documento
+        await ExigirDocumentoLibreAsync(proveedor.Documento, null, ct);
 
         proveedores.Agregar(proveedor);
         await unidadDeTrabajo.GuardarAsync(ct);
@@ -31,11 +34,11 @@ public sealed class ProveedorServicio(IProveedorRepositorio proveedores, IUnidad
     {
         var proveedor = await ObtenerEntidadAsync(id, ct);
 
-        var rut = Proveedor.NormalizarRut(datos.Rut);
-        if (rut != proveedor.Rut)
+        var documento = Proveedor.NormalizarDocumento(datos.TipoDocumento, datos.Documento);
+        if (documento != proveedor.Documento || datos.TipoDocumento != proveedor.TipoDocumento)
         {
-            await ExigirRutLibreAsync(rut, id, ct);
-            proveedor.CambiarRut(rut);
+            await ExigirDocumentoLibreAsync(documento, id, ct);
+            proveedor.CambiarDocumento(datos.TipoDocumento, documento);
         }
 
         proveedor.ActualizarDatos(datos.Nombre, datos.Telefono);
@@ -53,14 +56,14 @@ public sealed class ProveedorServicio(IProveedorRepositorio proveedores, IUnidad
         return ADto(proveedor);
     }
 
-    private async Task ExigirRutLibreAsync(string rut, int? excluirId, CancellationToken ct)
+    private async Task ExigirDocumentoLibreAsync(string documento, int? excluirId, CancellationToken ct)
     {
-        if (await proveedores.ExisteRutAsync(rut, excluirId, ct))
-            throw new ConflictoException($"Ya existe un proveedor con el RUT {rut}."); // CP-27
+        if (await proveedores.ExisteDocumentoAsync(documento, excluirId, ct))
+            throw new ConflictoException($"Ya existe un proveedor con el documento {documento}."); // CP-27, CP-80
     }
 
     private async Task<Proveedor> ObtenerEntidadAsync(int id, CancellationToken ct)
         => await proveedores.ObtenerAsync(id, ct) ?? throw new NoEncontradoException($"No existe el proveedor {id}.");
 
-    private static ProveedorDto ADto(Proveedor p) => new(p.Id, p.Nombre, p.Rut, p.Telefono, p.Activo);
+    private static ProveedorDto ADto(Proveedor p) => new(p.Id, p.Nombre, p.TipoDocumento, p.Documento, p.Telefono, p.Activo);
 }

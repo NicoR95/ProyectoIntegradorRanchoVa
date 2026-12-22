@@ -15,7 +15,17 @@ public static class DependencyInjection
         services.AddScoped<UsuarioServicio>();
         services.AddScoped<ProveedorServicio>();
         services.AddScoped<FacturaProveedorServicio>();
+        services.AddScoped<EmpaqueServicio>();
+        services.AddScoped<IngresoMercaderiaServicio>();
+        services.AddScoped<StockServicio>();
+        services.AddScoped<AvisoServicio>();
+        services.AddScoped<DescuentoServicio>();
+        services.AddScoped<VentaServicio>();
+        services.AddScoped<CajaServicio>();
+        services.AddScoped<ClienteServicio>();
+        services.AddScoped<ComercioServicio>();
         services.AddScoped<DatosDePruebaServicio>();
+        services.AddScoped<ReporteServicio>();
         return services;
     }
 }
