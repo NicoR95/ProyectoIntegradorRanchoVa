@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using RanchoVa.Api.Autenticacion;
@@ -54,20 +55,39 @@ builder.Services.AddRateLimiter(o =>
 var origenes = builder.Configuration.GetSection("Cors:Origenes").Get<string[]>() ?? ["http://localhost:5173"];
 builder.Services.AddCors(o => o.AddPolicy("Frontend", p => p.WithOrigins(origenes).AllowAnyHeader().AllowAnyMethod()));
 
+// En el servidor, Nginx recibe el HTTPS y le pasa la llamada a la API por la red interna de Docker.
+// Estos encabezados le dicen a la API la IP real del cliente (límite de intentos) y que el pedido vino por HTTPS.
+var detrasDeProxy = builder.Configuration.GetValue<bool>("Proxy:Habilitado");
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.KnownIPNetworks.Clear(); // solo Nginx llega a la API: el puerto no se publica fuera del servidor
+    o.KnownProxies.Clear();
+});
+
 var app = builder.Build();
+
+if (detrasDeProxy)
+    app.UseForwardedHeaders();
 
 app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
     app.MapOpenApi(); // documento OpenAPI en /openapi/v1.json
-else
-    app.UseHttpsRedirection();
+else if (!detrasDeProxy)
+    app.UseHttpsRedirection(); // detrás de Nginx la redirección a HTTPS la hace Nginx
 
 app.UseCors("Frontend");
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+
+// Verificación de salud para el despliegue (Anexo de despliegue, verificación posterior)
+app.MapGet("/api/salud", () => Results.Ok(new { estado = "ok", hora = DateTime.Now })).AllowAnonymous();
+
+// En el servidor: aplica las migraciones pendientes antes de crear el Administrador inicial
+await app.AplicarMigracionesAsync();
 
 // Primer arranque con la base vacía: crea el Administrador inicial (ver appsettings, sección AdminInicial)
 await app.CrearAdministradorInicialAsync();

@@ -13,22 +13,55 @@ function rutValido(rut) {
   return verificador === Number(digitos[11]);
 }
 
-// CU-04: alta y edición de un proveedor (nombre, RUT y teléfono).
-export default function ModalProveedor({ proveedor, onCerrar, onGuardado }) {
+// Misma regla que el servidor (Cliente.DigitoVerificadorValido): pesos 2,9,8,7,6,3,4 y lo que falta para la decena.
+function cedulaValida(cedula) {
+  const digitos = cedula.replace(/[\s.-]/g, '');
+  if (!/^\d{7,8}$/.test(digitos)) return false;
+  const ci = digitos.padStart(8, '0');
+  const pesos = [2, 9, 8, 7, 6, 3, 4];
+  const suma = pesos.reduce((total, peso, i) => total + Number(ci[i]) * peso, 0);
+  return (10 - (suma % 10)) % 10 === Number(ci[7]);
+}
+
+const TIPOS = {
+  Rut: {
+    boton: 'Empresa (RUT)',
+    ayuda: 'Distribuidoras, puestos del mercado y empresas con RUT.',
+    etiqueta: 'RUT',
+    marcador: '12 dígitos',
+    nombre: 'Nombre o razón social',
+    error: 'El RUT no es válido: tiene que tener 12 dígitos y el dígito verificador correcto.', // CP-27
+    valido: rutValido,
+  },
+  Cedula: {
+    boton: 'Productor familiar (cédula)',
+    ayuda: 'Productores familiares que no tienen RUT: alcanza con su cédula.',
+    etiqueta: 'Cédula',
+    marcador: '1.234.567-2',
+    nombre: 'Nombre del productor o de la familia',
+    error: 'La cédula no es válida: tiene que tener 7 u 8 dígitos y el dígito verificador correcto.', // CP-80
+    valido: cedulaValida,
+  },
+};
+
+// CU-04: alta y edición de un proveedor. Puede ser una empresa con RUT o un productor familiar con cédula (RN-20).
+export default function ModalProveedor({ proveedor, tipoInicial = 'Rut', onCerrar, onGuardado }) {
   const editando = Boolean(proveedor);
   const [datos, setDatos] = useState({
+    tipoDocumento: proveedor?.tipoDocumento ?? tipoInicial,
     nombre: proveedor?.nombre ?? '',
-    rut: proveedor?.rut ?? '',
+    documento: proveedor?.documento ?? '',
     telefono: proveedor?.telefono ?? '',
   });
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);
+  const tipo = TIPOS[datos.tipoDocumento];
 
   const cambiar = (campo) => (e) => setDatos({ ...datos, [campo]: e.target.value });
 
   const validar = () => {
     if (!datos.nombre.trim()) return 'El nombre es obligatorio.';
-    if (!rutValido(datos.rut)) return 'El RUT no es válido: tiene que tener 12 dígitos y el dígito verificador correcto.'; // CP-27
+    if (!tipo.valido(datos.documento)) return tipo.error;
     return null;
   };
 
@@ -41,11 +74,16 @@ export default function ModalProveedor({ proveedor, onCerrar, onGuardado }) {
     }
     setError('');
     setGuardando(true);
-    const cuerpo = { nombre: datos.nombre.trim(), rut: datos.rut.trim(), telefono: datos.telefono.trim() || null };
+    const cuerpo = {
+      nombre: datos.nombre.trim(),
+      tipoDocumento: datos.tipoDocumento,
+      documento: datos.documento.trim(),
+      telefono: datos.telefono.trim() || null,
+    };
     try {
       onGuardado(editando ? await actualizarProveedor(proveedor.id, cuerpo) : await crearProveedor(cuerpo));
     } catch (err) {
-      setError(err.message); // por ejemplo, RUT repetido (409)
+      setError(err.message); // por ejemplo, documento repetido (409)
     } finally {
       setGuardando(false);
     }
@@ -62,14 +100,33 @@ export default function ModalProveedor({ proveedor, onCerrar, onGuardado }) {
             </div>
             <div className="modal-body">
               {error && <div className="alert alert-danger py-2">{error}</div>}
+
+              <div className="btn-group w-100 mb-1" role="group" aria-label="Tipo de proveedor">
+                {Object.entries(TIPOS).map(([valor, t]) => (
+                  <button
+                    key={valor}
+                    type="button"
+                    className={`btn ${datos.tipoDocumento === valor ? 'btn-rancho' : 'btn-outline-secondary'}`}
+                    aria-pressed={datos.tipoDocumento === valor}
+                    onClick={() => {
+                      setDatos({ ...datos, tipoDocumento: valor, documento: valor === datos.tipoDocumento ? datos.documento : '' });
+                      setError('');
+                    }}
+                  >
+                    {t.boton}
+                  </button>
+                ))}
+              </div>
+              <div className="small text-secondary mb-3">{tipo.ayuda}</div>
+
               <div className="row g-3">
                 <div className="col-12">
-                  <label htmlFor="nombre" className="form-label small fw-semibold">Nombre o razón social</label>
+                  <label htmlFor="nombre" className="form-label small fw-semibold">{tipo.nombre}</label>
                   <input id="nombre" className="form-control" value={datos.nombre} onChange={cambiar('nombre')} />
                 </div>
                 <div className="col-7">
-                  <label htmlFor="rut" className="form-label small fw-semibold">RUT</label>
-                  <input id="rut" inputMode="numeric" className="form-control" placeholder="12 dígitos" value={datos.rut} onChange={cambiar('rut')} />
+                  <label htmlFor="documento" className="form-label small fw-semibold">{tipo.etiqueta}</label>
+                  <input id="documento" inputMode="numeric" className="form-control" placeholder={tipo.marcador} value={datos.documento} onChange={cambiar('documento')} />
                 </div>
                 <div className="col-5">
                   <label htmlFor="telefono" className="form-label small fw-semibold">Teléfono</label>

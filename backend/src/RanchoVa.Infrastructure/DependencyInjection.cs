@@ -25,6 +25,16 @@ public static class DependencyInjection
         services.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
         services.AddScoped<IProveedorRepositorio, ProveedorRepositorio>();
         services.AddScoped<IFacturaProveedorRepositorio, FacturaProveedorRepositorio>();
+        services.AddScoped<ITipoEmpaqueRepositorio, TipoEmpaqueRepositorio>();
+        services.AddScoped<IRangoEmpaqueRepositorio, RangoEmpaqueRepositorio>();
+        services.AddScoped<IIngresoMercaderiaRepositorio, IngresoMercaderiaRepositorio>();
+        services.AddScoped<IMovimientoStockRepositorio, MovimientoStockRepositorio>();
+        services.AddScoped<IAvisoRepositorio, AvisoRepositorio>();
+        services.AddScoped<IDescuentoRepositorio, DescuentoRepositorio>();
+        services.AddScoped<IDatosComercioRepositorio, DatosComercioRepositorio>();
+        services.AddScoped<IClienteRepositorio, ClienteRepositorio>();
+        services.AddScoped<ICajaRepositorio, CajaRepositorio>();
+        services.AddScoped<IVentaRepositorio, VentaRepositorio>();
 
         // Adjuntos de las facturas de proveedores (CU-22)
         var carpetaArchivos = Path.Combine(carpetaRaiz, configuration["Archivos:Carpeta"] ?? "Archivos");

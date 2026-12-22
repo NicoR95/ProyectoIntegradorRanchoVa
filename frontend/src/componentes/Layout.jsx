@@ -4,20 +4,27 @@ import { useAuth } from '../auth/AuthContext';
 // Menú según el rol (mockups del Sprint 2). Las opciones de incrementos futuros se ven deshabilitadas.
 const menuMostrador = [
   { ruta: '/', texto: 'Inicio', fin: true },
-  { texto: 'Nueva venta', proximamente: 'Incremento 2' },
-  { texto: 'Caja', proximamente: 'Incremento 2' },
-  { texto: 'Registrar merma', proximamente: 'Próximo sprint' },
+  { ruta: '/venta', texto: 'Nueva venta' },
+  { ruta: '/caja', texto: 'Caja' },
+  { ruta: '/ventas', texto: 'Ventas' },
+  { ruta: '/ingresos/nuevo', texto: 'Recibir mercadería' },
+  { ruta: '/mermas', texto: 'Registrar merma' },
+  { ruta: '/lista-precios', texto: 'Lista de precios' },
   { texto: 'Alertas de stock', proximamente: 'Incremento 2' },
 ];
 
 const menuGestion = [
   { ruta: '/productos', texto: 'Productos' },
-  { texto: 'Ingresos de mercadería', proximamente: 'Próximo sprint' },
-  { texto: 'Movimientos de stock', proximamente: 'Próximo sprint' },
+  { ruta: '/ingresos', texto: 'Ingresos de mercadería' },
+  { ruta: '/movimientos', texto: 'Stock y movimientos' },
+  { ruta: '/clientes', texto: 'Clientes' },
+  { ruta: '/descuentos', texto: 'Descuentos y convenios' },
   { ruta: '/proveedores', texto: 'Proveedores' },
   { ruta: '/facturas', texto: 'Facturas de proveedores' },
+  { ruta: '/empaques', texto: 'Empaques y rangos' },
   { ruta: '/usuarios', texto: 'Usuarios' },
-  { texto: 'Reportes', proximamente: 'Incremento 3' },
+  { ruta: '/comercio', texto: 'Datos del comercio' },
+  { ruta: '/reportes/stock', texto: 'Reporte de stock' },
 ];
 
 function ItemMenu({ item }) {

@@ -5,12 +5,13 @@ namespace RanchoVa.Api.Inicializacion;
 public static class PrecargaDatos
 {
     /// <summary>
-    /// Solo en Development y con «DatosDePrueba:Cargar» en true (appsettings.Development.json):
-    /// carga el catálogo de ejemplo y el usuario «cajero». Nunca se ejecuta en producción.
+    /// Con «DatosDePrueba:Cargar» en true carga el catálogo de ejemplo y el usuario «cajero».
+    /// En desarrollo lo activa appsettings.Development.json; en el servidor académico se activa con la
+    /// variable DatosDePrueba__Cargar=true para que los correctores tengan datos. No duplica: solo agrega lo que falta.
     /// </summary>
     public static async Task CargarDatosDePruebaAsync(this WebApplication app)
     {
-        if (!app.Environment.IsDevelopment() || !app.Configuration.GetValue<bool>("DatosDePrueba:Cargar"))
+        if (!app.Configuration.GetValue<bool>("DatosDePrueba:Cargar"))
             return;
 
         try

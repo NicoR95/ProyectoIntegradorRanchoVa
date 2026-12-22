@@ -1,0 +1,7 @@
+**/bin/
+**/obj/
+**/TestResults/
+tests/
+src/RanchoVa.Api/Archivos/
+*.log
+*.bat

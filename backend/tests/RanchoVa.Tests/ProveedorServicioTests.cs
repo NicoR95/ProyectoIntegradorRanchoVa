@@ -3,6 +3,7 @@ using RanchoVa.Application.Dtos;
 using RanchoVa.Application.Persistencia;
 using RanchoVa.Application.Servicios;
 using RanchoVa.Domain.Comun;
+using RanchoVa.Domain;
 using RanchoVa.Domain.Entidades;
 
 namespace RanchoVa.Tests;
@@ -32,7 +33,8 @@ public class ProveedorServicioTests
         var creado = await _servicio.CrearAsync(Distribuidora(), CancellationToken.None);
 
         Assert.Equal("Distribuidora del Este", creado.Nombre);
-        Assert.Equal(RutValido, creado.Rut);
+        Assert.Equal(RutValido, creado.Documento);
+        Assert.Equal(TipoDocumento.Rut, creado.TipoDocumento);
         Assert.True(creado.Activo);
         Assert.Equal(1, _uow.VecesGuardado);
     }
@@ -42,7 +44,7 @@ public class ProveedorServicioTests
     {
         var creado = await _servicio.CrearAsync(Distribuidora("21-000327-001 7"), CancellationToken.None);
 
-        Assert.Equal(RutValido, creado.Rut);
+        Assert.Equal(RutValido, creado.Documento);
     }
 
     [Theory] // CP-27: RUT inválido
@@ -88,6 +90,51 @@ public class ProveedorServicioTests
         Assert.Single(await _servicio.ListarAsync(null, true, CancellationToken.None));
     }
 
+    // ---------- Productores familiares con cédula (RN-20) ----------
+
+    // Cédula 1.234.567-2: 1·2 + 2·9 + 3·8 + 4·7 + 5·6 + 6·3 + 7·4 = 148; 10 − 8 = 2.
+    private static GuardarProveedorDto Productor(string cedula = "1.234.567-2") =>
+        new("Familia Rodríguez (zapallos)", cedula, null, TipoDocumento.Cedula);
+
+    [Fact] // CP-79
+    public async Task Productor_con_cedula_valida_se_crea()
+    {
+        var creado = await _servicio.CrearAsync(Productor(), CancellationToken.None);
+
+        Assert.Equal(TipoDocumento.Cedula, creado.TipoDocumento);
+        Assert.Equal("12345672", creado.Documento);
+    }
+
+    [Theory] // CP-80: cédula inválida
+    [InlineData("1.234.567-3")] // dígito verificador incorrecto
+    [InlineData("12345")]       // pocos dígitos
+    [InlineData("210003270017")] // un RUT no es una cédula
+    public async Task Productor_con_cedula_invalida_es_rechazado(string cedula)
+    {
+        await Assert.ThrowsAsync<ReglaNegocioException>(() => _servicio.CrearAsync(Productor(cedula), CancellationToken.None));
+        Assert.Empty(_proveedores.Datos);
+    }
+
+    [Fact] // CP-80: cédula repetida
+    public async Task Cedula_repetida_es_rechazada()
+    {
+        await _servicio.CrearAsync(Productor(), CancellationToken.None);
+
+        await Assert.ThrowsAsync<ConflictoException>(() => _servicio.CrearAsync(Productor("12345672"), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Productor_que_saca_RUT_se_puede_cambiar_a_RUT()
+    {
+        var creado = await _servicio.CrearAsync(Productor(), CancellationToken.None);
+
+        var editado = await _servicio.ActualizarAsync(creado.Id,
+            new GuardarProveedorDto(creado.Nombre, RutValido, null, TipoDocumento.Rut), CancellationToken.None);
+
+        Assert.Equal(TipoDocumento.Rut, editado.TipoDocumento);
+        Assert.Equal(RutValido, editado.Documento);
+    }
+
     [Fact]
     public void Telefono_vacio_se_guarda_como_nulo()
     {
@@ -109,8 +156,8 @@ public class ProveedorServicioTests
         public Task<Proveedor?> ObtenerAsync(int id, CancellationToken ct) =>
             Task.FromResult(Datos.FirstOrDefault(p => p.Id == id));
 
-        public Task<bool> ExisteRutAsync(string rut, int? excluirId, CancellationToken ct) =>
-            Task.FromResult(Datos.Any(p => p.Rut == rut && p.Id != excluirId));
+        public Task<bool> ExisteDocumentoAsync(string documento, int? excluirId, CancellationToken ct) =>
+            Task.FromResult(Datos.Any(p => p.Documento == documento && p.Id != excluirId));
 
         public void Agregar(Proveedor proveedor)
         {

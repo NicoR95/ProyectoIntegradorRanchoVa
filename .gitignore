@@ -21,3 +21,9 @@ Thumbs.db
 # Adjuntos que sube la aplicación (fotos y PDF de facturas): no van al repositorio
 # (solo la carpeta de la API; "Archivos/" a secas ignoraba también el código fuente de Application/Archivos e Infrastructure/Archivos)
 /backend/src/RanchoVa.Api/Archivos/
+
+# Despliegue: secretos y respaldos del servidor
+deploy/.env
+deploy/respaldos/
+deploy/despliegues.log
+backend/revision.log

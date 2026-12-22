@@ -100,5 +100,6 @@ export const api = {
   get: (ruta) => solicitud('GET', ruta),
   post: (ruta, cuerpo) => solicitud('POST', ruta, cuerpo),
   put: (ruta, cuerpo) => solicitud('PUT', ruta, cuerpo),
+  delete: (ruta) => solicitud('DELETE', ruta),
   archivo,
 };

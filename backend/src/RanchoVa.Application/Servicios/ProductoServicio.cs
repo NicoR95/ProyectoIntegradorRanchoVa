@@ -10,7 +10,8 @@ namespace RanchoVa.Application.Servicios;
 public sealed class ProductoServicio(
     IProductoRepositorio productos,
     ICategoriaRepositorio categorias,
-    IUnidadDeTrabajo unidadDeTrabajo)
+    IUnidadDeTrabajo unidadDeTrabajo,
+    IAvisoRepositorio? avisos = null) // RF-16: si está disponible, avisa al mostrador los cambios de precio
 {
     public async Task<List<ProductoDto>> BuscarAsync(string? texto, int? categoriaId, bool incluirInactivos, CancellationToken ct)
     {
@@ -43,18 +44,25 @@ public sealed class ProductoServicio(
             throw new ConflictoException($"Ya existe un producto con el código {codigo}."); // CP-24
 
         var producto = new Producto(codigo, datos.Nombre, datos.CategoriaId, datos.Unidad, datos.PrecioVenta, datos.StockMinimo);
+        producto.DefinirPesoPromedioPieza(datos.PesoPromedioPieza); // RN-16
 
         productos.Agregar(producto);
         await unidadDeTrabajo.GuardarAsync(ct);
         return ADto(producto, categoria.Nombre);
     }
 
-    public async Task<ProductoDto> ActualizarAsync(int id, ActualizarProductoDto datos, CancellationToken ct)
+    public async Task<ProductoDto> ActualizarAsync(int id, ActualizarProductoDto datos, CancellationToken ct, int? usuarioId = null)
     {
         var producto = await ObtenerEntidadAsync(id, ct);
         var categoria = await ObtenerCategoriaActivaAsync(datos.CategoriaId, ct);
+        var precioAnterior = producto.PrecioVenta;
 
         producto.ActualizarDatos(datos.Nombre, datos.CategoriaId, datos.PrecioVenta, datos.StockMinimo);
+        producto.DefinirPesoPromedioPieza(datos.PesoPromedioPieza); // RN-16
+
+        // RF-16: el cambio de precio llega como aviso al mostrador, en la misma transacción.
+        if (avisos is not null && producto.PrecioVenta != precioAnterior && producto.Activo)
+            avisos.Agregar(Aviso.CambioDePrecio(producto, precioAnterior, usuarioId, DateTime.Now));
 
         await unidadDeTrabajo.GuardarAsync(ct);
         return ADto(producto, categoria.Nombre);
@@ -96,5 +104,6 @@ public sealed class ProductoServicio(
         p.StockActual,
         p.StockMinimo,
         p.EstaBajoMinimo(),
-        p.Activo);
+        p.Activo,
+        p.PesoPromedioPieza);
 }
